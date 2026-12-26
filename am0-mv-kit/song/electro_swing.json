@@ -1,0 +1,19 @@
+{
+  "title": "わすれものセンター",
+  "version": "electro swing / Female ver. 1",
+  "lyrics": "lyrics_electro_swing.txt",
+  "timing": "timing_electro_swing_female1.json",
+  "description": [
+    "午前0時の「わすれものセンター」。窓口の「はい、つぎのかた！」から始まる、エレクトロスウィングの曲です。",
+    "なくしたものは、傘？ 鍵？ それとも、あの子の名前？",
+    "棚の上で歌っている女の子は「午前れい」。午前0時になると、傘の持ち手のシールからはがれて歩きだします。"
+  ],
+  "short_line": "わ・わ・わすれもの なくしたの なあに？",
+  "tags": [
+    "エレクトロスウィング",
+    "ElectroSwing"
+  ],
+  "mv": {
+    "outro_say": ""
+  }
+}

@@ -2,7 +2,9 @@
  * 開いたビニール傘だけが歩いていく（人は描かない）。れいは持ち手に貼りついたまま。
  * 寄るときは、svg とれいを入れた wrap ごと拡大する。原点は「れいの x・地面の y」
  * （れいの真ん中を原点にすると、地面の線が歌詞の帯まで下がってしまうため）。
- * params.outro のときは、寄ったまま「…」のふきだしで始まり、cue(0) で「あのね」に変わる。 */
+ * params.outro のときは、寄ったまま「…」のふきだしで始まり、cue(0) で「あのね」に変わる。
+ *   params.say でふきだしの言葉を替える。'' にすると、ふきだしを出さず、歌に合わせて口を動かす。
+ * params.call のときは、ふきだしを出さない。cue(2) で寄り、cue(3) の呼びかけの行で口を動かし、cue(4) で引いて歩きにもどる。 */
 MV.scene('day', {
   build(root, env) {
     const { svg, PAL, P } = MV;
@@ -98,8 +100,9 @@ MV.scene('day', {
 
   update(st, lt, env) {
     const { P, prog, ease, lerp } = MV;
-    const L = st.L, b = env.beat, tt = env.t, out = !!env.params.outro;
+    const L = st.L, b = env.beat, tt = env.t, out = !!env.params.outro, call = !!env.params.call, say = env.params.say;
     const c0 = env.cue(0), c1 = env.cue(1), c2 = env.cue(2), c3 = env.cue(3);
+    const back = call ? ease.io(prog(lt, env.cue(4), env.cue(4) + 1.2)) : 0;   // 1 = 引いて、歩きにもどった
 
     // 左へ歩くので、景色は右へゆっくり流れる（アウトロへ続くように、曲の時刻で動かす）
     const sc = (sp) => ((tt * sp) % st.TW) - st.TW;
@@ -128,7 +131,7 @@ MV.scene('day', {
     }
 
     // 寄り: cue(2) から 1 秒で 1.45 倍
-    const z = out ? 1.45 : lerp(1, 1.45, ease.io(prog(lt, c2, c2 + 1)));
+    const z = out ? 1.45 : lerp(1, 1.45, ease.io(prog(lt, c2, c2 + 1)) * (1 - back));
     st.wrap.style.transform = `scale(${z.toFixed(4)})`;
 
     // れい: 持ち手の上。はじめは進むほうを見ていて、cue(2) でこっちを向く（すぐ 1 回まばたき）。cue(3) で 6° かしげる
@@ -139,20 +142,23 @@ MV.scene('day', {
     let pose, rot = tilt, hop = 0, pop = 0;
     if (out) {
       const k = prog(lt, c0, c0 + 0.32);
-      pose = lt >= c0 ? 'front_smile' : (blink ? 'front_blink' : 'front_idle');
+      pose = lt >= c0 ? (say === '' && env.vocal ? MV.autoPose('front', tt, env) : 'front_smile') : (blink ? 'front_blink' : 'front_idle');
       rot += 6; hop = Math.sin(k * Math.PI) * 16;
-    } else if (lt < tf) pose = blink ? 'side_blink' : 'side_idle';
+    } else if (lt < tf || back > 0.25) pose = blink ? 'side_blink' : 'side_idle';
     else {
       pose = (lt - tf > 0.42 && lt - tf < 0.56) || blink ? 'front_blink' : 'front_idle';
-      rot += 6 * ease.back(prog(lt, c3, c3 + 0.35));
+      if (call && lt >= c3) { pose = env.vocal ? MV.autoPose('front', tt, env) : 'front_smile'; hop = Math.sin(prog(lt, c3, c3 + 0.32) * Math.PI) * 16; }
+      rot += 6 * ease.back(prog(lt, c3, c3 + 0.35)) * (1 - back);
       pop = Math.exp(-(lt - tf) * 9);
     }
     st.rei.set({ pose, x: rx, y: ry - hop, h: L.rh, rot, sx: 1 + 0.07 * pop, sy: 1 - 0.05 * pop, lift: 0 });
 
     // ふきだし: cue(3) で「…」。アウトロでは cue(0) で「あのね」に変わる
     const ano = out && lt >= c0;
-    const bk = out ? (ano ? lerp(0.6, 1, ease.back(prog(lt, c0, c0 + 0.3))) : 1) : ease.back(prog(lt, c3 + 0.25, c3 + 0.55));
-    const hw = ano ? 100 : 64;
+    let bk = out ? (ano ? lerp(0.6, 1, ease.back(prog(lt, c0, c0 + 0.3))) : 1) : ease.back(prog(lt, c3 + 0.25, c3 + 0.55));
+    if (call || say === '') bk = 0;
+    if (say && st.tAno.textContent !== say) st.tAno.textContent = say;
+    const hw = ano ? Math.max(100, 31 + 23 * st.tAno.textContent.length) : 64;
     st.bpath.setAttribute('d', st.bd(hw));
     st.tDots.setAttribute('display', ano ? 'none' : 'inline');
     st.tAno.setAttribute('display', ano ? 'inline' : 'none');

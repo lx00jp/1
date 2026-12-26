@@ -3,6 +3,10 @@
 
     python3 make_mv.py SONG.mp3 [--lyrics song/lyrics.txt] [--title 曲名] [--clips clips] [--out out]
                                 [--only plan|mv|short] [--timing timing.json] [--models DIR]
+    python3 make_mv.py SONG.wav --song song/electro_swing.json      （曲の設定ファイルを使う）
+
+曲の設定ファイル（JSON）には、曲名・歌詞のファイル・手で直した時刻のファイル・YouTube の説明文・
+Short のタイトルに使う 1 行・MV の細かい指定を書く。同じ曲名でアレンジのちがう曲を分けるためのもの。
 
 流れ:
   1. 拍と小節を調べる            (mvkit/analyze.py)
@@ -15,6 +19,7 @@ Claude は音を聴けない。歌詞の時刻は推定なので、できた動�
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -34,36 +39,63 @@ def mmss(t):
 def chapters(plan):
     """場面の切り替わりから、YouTube のチャプター（0:00 始まり、10 秒以上の間隔）を作る。"""
     names = {"intro": "Intro", "verse1": "Verse 1", "pre1": "Pre-Chorus", "cho1a": "Chorus", "verse2": "Verse 2",
-             "pre2": "Pre-Chorus", "cho2a": "Chorus", "bridge": "Bridge", "finala": "Last Chorus", "outro": "Outro"}
-    out, last = [], -99
+             "pre2": "Pre-Chorus", "cho2a": "Chorus", "post1": "Post-Chorus", "bridge": "Bridge", "finala": "Last Chorus", "outro": "Outro"}
+    cand = []
     for s in plan["shots"]:
         n = names.get(s.get("slot") or "")
-        if not n:
+        if n:
+            cand.append([0 if not cand else s["start"], n])
+    out = []
+    for t, n in cand:
+        if out and t - out[-1][0] < 10:
+            # 10 秒より短い章は作れない。そこへサビが来たら、直前の短い章をサビに置きかえる
+            if n == "Chorus" and len(out) > 1 and t - out[-2][0] >= 10:
+                out[-1] = [t, n]
             continue
-        t = 0 if not out else s["start"]
-        if t - last < 10 and out:
-            continue
-        out.append(f"{int(t // 60)}:{int(t % 60):02d} {n}")
-        last = t
-    return out if len(out) >= 3 else []
+        out.append([t, n])
+    if out and plan["duration"] - out[-1][0] < 10:
+        out.pop()
+    return [f"{int(t // 60)}:{int(t % 60):02d} {n}" for t, n in out] if len(out) >= 3 else []
 
 
-def youtube_text(plan, lyrics_path, title):
-    lyr = []
+def lyric_lines(lyrics_path):
+    """貼りつけ用の歌詞。[Verse] などの見出しと、(soft) などの合図は外す（歌詞の時刻合わせと同じ扱い）。"""
+    out = []
     for raw in Path(lyrics_path).read_text(encoding="utf-8").splitlines():
         s = raw.strip()
         if s.startswith("[") and s.endswith("]"):
-            if lyr and lyr[-1] != "":
-                lyr.append("")
+            if out and out[-1] != "":
+                out.append("")
             continue
-        if s.startswith("(") and s.endswith(")"):
-            continue
+        s = re.sub(r"[(（][^)）]*[)）]", "", s).strip()
         if s:
-            lyr.append(s)
+            out.append(s)
+    while out and out[-1] == "":
+        out.pop()
+    return out
+
+
+def load_song(path):
+    """曲の設定（JSON）を読む。lyrics と timing は、設定ファイルのあるフォルダーからの相対パス。"""
+    p = Path(path).resolve()
+    meta = json.loads(p.read_text(encoding="utf-8"))
+    for k in ("lyrics", "timing"):
+        if meta.get(k):
+            meta[k] = str((p.parent / meta[k]).resolve())
+    return meta
+
+
+def youtube_text(plan, lyrics_path, title, meta=None):
+    meta = meta or {}
+    lyr = lyric_lines(lyrics_path)
     ch = chapters(plan)
-    desc = [
+    tags = "".join(f" #{t}" for t in meta.get("tags", []))   # ジャンルなど、曲の設定にあるタグ
+    about = meta.get("description") or [
         "忘れものセンターの窓口で、ビニール傘を探す歌です。",
         "持ち手のシールの女の子は「午前れい」。午前0時になると、はがれて歩きだします。",
+    ]
+    desc = [
+        *about,
         "",
         "あなたが取りに行けていない「わすれもの」があれば、コメントで教えてください。",
         "",
@@ -81,16 +113,17 @@ def youtube_text(plan, lyrics_path, title):
     ]
     if ch:
         desc += ["", "▼ チャプター"] + ch
-    desc += ["", "▼ 歌詞"] + lyr + ["", "この作品は、音楽と映像の制作にAIツールを使用しています。", "", f"#am0 #{title} #午前れい"]
+    desc += ["", "▼ 歌詞"] + lyr + ["", "この作品は、音楽と映像の制作にAIツールを使用しています。", "", f"#am0 #{title} #午前れい{tags}"]
     short = [
         f"フルの MV はチャンネルにあります。",
         "",
         "この作品は、音楽と映像の制作にAIツールを使用しています。",
         "",
-        f"#Shorts #am0 #{title} #午前れい",
+        f"#Shorts #am0 #{title} #午前れい{tags}",
     ]
     hook_line = next((l["text"].replace(" ", "") for l in plan["lines"] if l["start"] >= plan["hook"]["start"] - 0.3 and l.get("kind") == "chorus"), title)
-    strong = "用紙に書く欄がないんです" if "わすれものセンター" in title else hook_line
+    # Short のタイトルの 1 行: 曲の設定にあればそれ。無ければ、最初の曲（傘を探す歌）の 1 行か、サビの頭
+    strong = meta.get("short_line") or ("用紙に書く欄がないんです" if "わすれものセンター" in title and not meta else hook_line)
     return "\n".join([
         f"# YouTube に貼る文面（{title}）", "",
         "## MV（横長）", "### タイトル", "```text", f"am0. - {title}【Official Music Video】", "```",
@@ -105,8 +138,9 @@ def youtube_text(plan, lyrics_path, title):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("song")
-    ap.add_argument("--lyrics", default=str(KIT / "song" / "lyrics.txt"))
-    ap.add_argument("--title", default="わすれものセンター")
+    ap.add_argument("--song", dest="song_meta", default=None, help="曲の設定ファイル（JSON）")
+    ap.add_argument("--lyrics", default=None)
+    ap.add_argument("--title", default=None)
     ap.add_argument("--clips", default=str(KIT / "clips"))
     ap.add_argument("--out", default=str(KIT / "out"))
     ap.add_argument("--only", choices=["plan", "mv", "short"], default=None)
@@ -114,6 +148,9 @@ def main():
     ap.add_argument("--models", default=None)
     ap.add_argument("--workers", default="4")
     a = ap.parse_args()
+    meta = load_song(a.song_meta) if a.song_meta else {}
+    a.lyrics = a.lyrics or meta.get("lyrics") or str(KIT / "song" / "lyrics.txt")
+    a.title = a.title or meta.get("title") or "わすれものセンター"
 
     song = Path(a.song).resolve()
     out = Path(a.out).resolve()
@@ -121,8 +158,17 @@ def main():
     analysis, timing, plan_p = out / "analysis.json", out / "timing.json", out / "plan.json"
 
     run([sys.executable, KIT / "mvkit" / "analyze.py", song, "--out", analysis])
-    if a.timing:
-        timing = Path(a.timing).resolve()
+    saved = None
+    if not a.timing and meta.get("timing") and Path(meta["timing"]).is_file():
+        # 曲の設定にある時刻は、その音源（テイク）だけのもの。長さがちがう音源には使わない
+        d_song = json.loads(analysis.read_text(encoding="utf-8")).get("duration", 0)
+        d_saved = json.loads(Path(meta["timing"]).read_text(encoding="utf-8")).get("duration", -1)
+        if abs(d_song - d_saved) <= 0.3:
+            saved = meta["timing"]
+        else:
+            print(f"保存してある時刻（{d_saved:.2f} 秒の音源用）は、この音源（{d_song:.2f} 秒）には使いません。時刻を調べ直します。", flush=True)
+    if a.timing or saved:
+        timing = Path(a.timing or saved).resolve()
     else:
         cmd = [sys.executable, KIT / "mvkit" / "align.py", song, a.lyrics, "--out", timing]
         if a.models:
@@ -131,6 +177,8 @@ def main():
     cmd = ["node", KIT / "mv" / "plan.js", "--timing", timing, "--analysis", analysis, "--title", a.title, "--out", plan_p]
     if Path(a.clips).is_dir():
         cmd += ["--clips", a.clips]
+    if a.song_meta:
+        cmd += ["--song", Path(a.song_meta).resolve()]
     run(cmd)
     plan = json.loads(plan_p.read_text(encoding="utf-8"))
     tj = json.loads(Path(timing).read_text(encoding="utf-8"))
@@ -145,7 +193,7 @@ def main():
     for n in tj.get("quality", {}).get("notes", []):
         rep.append(f"- 注: {n}")
     (out / "timing_report.md").write_text("\n".join(rep) + "\n", encoding="utf-8")
-    (out / "youtube.md").write_text(youtube_text(plan, a.lyrics, a.title), encoding="utf-8")
+    (out / "youtube.md").write_text(youtube_text(plan, a.lyrics, a.title, meta), encoding="utf-8")
     if a.only == "plan":
         return
 

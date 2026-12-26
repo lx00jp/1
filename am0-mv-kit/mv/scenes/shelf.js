@@ -1,5 +1,7 @@
 /* 場面: shelf — わすれもの保管室の棚（正面から）。
  * variant 0 = イントロ。23:59 → 0:00 で、れいが持ち手からはがれて棚に降りる。
+ *             params.part が 'post' のときは、れいはもう棚の上にいて、1 行を 4 つの句に分けた振り付けをする
+ *             （札つけて → 棚あげて → くるっと回って → はい、しまった！）。
  * variant 1 = ブリッジ。消灯、シャッターごしの月明かり。荷札がゆれて、れいがふり向く。
  *
  * 棚板の上の縁 (y 1215) が地面の線。そこから下は歌詞の帯なので無地。
@@ -156,12 +158,13 @@ MV.scene('shelf', {
     const t = env.t, b = env.beat, v = env.variant, wide = env.wide;
     const wob = (x) => (x < 0 ? 0 : 15 * Math.exp(-x * 2.4) * Math.sin(x * 11));
     const hero = st.umb[2];
-    let heroRot = 0, zero = true, flip = 1, glow = 0.5, tagW = () => 0;
+    let heroRot = 0, zero = true, flip = 1, glow = 0.5, tagW = () => 0, umbUp = 0;
     let r;
 
     if (v === 0) {
       // ---- イントロ: 場面の半分で 0:00 になる。q = 0:00 からの秒（短い場面では早回し）
-      const F = Math.max(1.2, env.dur * 0.5), q = (lt - F) / clamp((env.dur - F) / 3.2, 0.5, 1);
+      const post = env.params.part === 'post';
+      const F = Math.max(1.2, env.dur * 0.5), q = post ? 9 : (lt - F) / clamp((env.dur - F) / 3.2, 0.5, 1);
       const fu = prog(q, 0, 0.26);
       zero = fu >= 0.5;
       flip = fu < 0.5 ? 1 - 2 * fu : ease.back((fu - 0.5) * 2);
@@ -189,6 +192,38 @@ MV.scene('shelf', {
         sy: (1 - 0.24 * e) * (1 - 0.12 * Math.sin(Math.PI * prog(q, 0.8, 1.0))) * (q < 0.3 ? 1 + 0.02 * Math.sin(lt * 2.4) : la > 0.9 ? MV.bop(env) : 1), sx: 1 + 0.16 * e, o: 1,
       };
       tagW = (g) => 0.5 * wob(la - Math.abs(g.x - 985) / 900);
+      if (post) {
+        // ---- ポストコーラス。句の歌い出し（行に phrases が無ければ 1 小節ごと）に合わせる
+        const bar = b.per * 4;
+        const P4 = env.lines.map((ln) => (Array.isArray(ln.phrases) && ln.phrases.length === 4 ? ln.phrases : [0, 1, 2, 3].map((j) => ln.start + j * bar)).map((x) => x - env.shot.start));
+        let lean = 0, up = 0, spin = 0, hai = false, yay = -1;
+        for (const p of P4) {
+          lean += Math.sin(Math.PI * prog(lt, p[0], p[0] + 0.55));                       // 札つけて: 荷札のほうへかがむ
+          up += Math.sin(Math.PI * prog(lt, p[1] + 0.1, p[1] + 0.62));                   // 棚あげて: とびあがる
+          const s2 = prog(lt, p[2] + 0.1, p[2] + 0.85);
+          if (s2 > 0 && s2 < 1) spin = s2;                                               // くるっと回って: 1 回転
+          if (lt >= p[3] && lt < p[3] + 0.6) hai = true;                                 // はい、
+          if (lt >= p[3] + 0.6 && lt < p[3] + 1.5) yay = lt - p[3] - 0.6;                // しまった！
+        }
+        const cs = Math.cos(2 * Math.PI * ease.io(spin));
+        const pop = yay >= 0 ? Math.exp(-yay * 9) * Math.cos(yay * 16) : 0;
+        glow = 0.5 + 0.3 * b.pulse;
+        umbUp = 16 * up;
+        r.pose = yay >= 0 ? 'front_yay' : spin > 0 && cs < 0 ? 'back_idle' : hai ? 'front_wide' : up > 0.05 ? 'front_smile' : r.pose;
+        r.x -= 26 * lean;
+        r.rot = -7 * lean;
+        r.y -= 64 * up;
+        r.lift = 0.3 + 0.5 * up;
+        r.sx = (spin > 0 ? Math.max(0.05, Math.abs(cs)) : 1) * (1 + 0.14 * pop);
+        r.sy *= 1 - 0.2 * pop;
+        tagW = (g) => P4.reduce((a, p) => a + 0.8 * wob(lt - p[0] - 0.08 - Math.abs(g.x - 985) / 2600) + 0.35 * wob(lt - p[3] - 0.6), 0);
+        st.sparks.forEach((sp, i) => {   // 「しまった！」で、れいのまわりにきらめき
+          let pp = 0, xx = 0;
+          for (const p of P4) { const x = lt - p[3] - 0.6 - i * 0.04; if (x >= 0 && x < 0.9) { xx = x; pp = ease.back(prog(x, 0, 0.22)) * (1 - ease.in(prog(x, 0.3, 0.85))); } }
+          const dd = sp.d * 0.9 + 60 * prog(xx, 0, 0.85);
+          P.move(sp.g, 985 + Math.cos(sp.a) * dd * 1.2, 1213 - H * 0.62 + Math.sin(sp.a) * dd * 0.6, xx * 50, Math.max(0, pp));
+        });
+      }
     } else {
       // ---- ブリッジ
       const c = [0, 1, 2, 3].map((i) => env.cue(i));
@@ -229,7 +264,7 @@ MV.scene('shelf', {
     st.dg.setAttribute('transform', `scale(1 ${Math.max(0.02, flip).toFixed(4)})`);
     st.glow.setAttribute('opacity', clamp(glow).toFixed(3));
     // 傘はごくゆっくりゆれる。主役の傘は、れいがとんだ反動でゆれる
-    st.umb.forEach((u, i) => P.move(u.g, u.x, u.y, u === hero && v === 0 ? heroRot : 0.8 * Math.sin(lt * 0.9 + u.ph), u.sc));
+    st.umb.forEach((u, i) => P.move(u.g, u.x, u.y - umbUp, u === hero && v === 0 ? heroRot : 0.8 * Math.sin(lt * 0.9 + u.ph), u.sc));
     st.tags.forEach((g, i) => P.move(g.g, g.x, g.y, g.r + 1.5 * Math.sin(lt * 1.1 + i * 2) + tagW(g, i), 0.68));
     st.rei.set(r);
   },

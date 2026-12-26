@@ -161,7 +161,18 @@
       });
       let out = Math.max(Math.min(next ? next.start - 0.04 : l.end + 1.6, l.end + 1.6), l.start + 0.6);
       if (l.cut) out = Math.min(out, l.cut);   // エンドカードには歌詞を残さない
-      Lyr.items.push({ l, box, labs, n, out, fs, maxW, fitted: false });
+      // 行に phrases（空白で区切った句ごとの歌い出し）があれば、字が光る時刻を句ごとに合わせる
+      const ph = l.text.split(/[ 　]+/).filter(Boolean);
+      let times = null;
+      if (Array.isArray(l.phrases) && l.phrases.length === ph.length) {
+        times = [];
+        ph.forEach((p, j) => {
+          const a = l.phrases[j], b = j + 1 < ph.length ? l.phrases[j + 1] : l.end;
+          const span = Math.max(0.2, Math.min(b - a, 0.3 * p.length) * 0.92);
+          for (let q = 0; q < p.length; q++) times.push(a + (q / p.length) * span);
+        });
+      }
+      Lyr.items.push({ l, box, labs, n, out, fs, maxW, times, fitted: false });
     });
   }
   function layoutLyric(it) {
@@ -204,7 +215,7 @@
         o.lab.style.opacity = (a <= 0 ? 0 : 1 - fade).toFixed(3);
         for (const sp of o.chars) {
           if (sp.textContent === '\u2002') continue;
-          const on = t >= l.start + (k / Math.max(1, it.n)) * dur - 0.02;
+          const on = t >= (it.times && it.times[k] !== undefined ? it.times[k] : l.start + (k / Math.max(1, it.n)) * dur) - 0.02;
           k++;
           sp.style.opacity = on ? 1 : 0.3;
         }
@@ -312,8 +323,10 @@
     const env = {
       t, lt, dur, p: clamp(lt / dur), fmt: MV.cfg.fmt, wide: MV.cfg.fmt === 'wide', variant: sh.variant || 0,
       beat: beatAt(t), vocal: vocalAt(t), lines, shot: sh, params: sh.params || {},
-      /** この場面で i 番目に歌われる行の開始（場面の頭からの秒）。無ければ均等割り。 */
-      cue: (i, n = 4) => (lines[i] ? Math.max(0, lines[i].start - sh.start) : (dur * (i + 0.15)) / Math.max(n, lines.length || n)),
+      /** この場面で i 番目に歌われる行の開始（場面の頭からの秒）。無ければ均等割り。
+       *  構成表の場面に cues（曲の時刻の並び）があれば、そちらを優先する。 */
+      cue: (i, n = 4) => (sh.cues && sh.cues[i] != null ? Math.max(0, sh.cues[i] - sh.start)
+        : lines[i] ? Math.max(0, lines[i].start - sh.start) : (dur * (i + 0.15)) / Math.max(n, lines.length || n)),
     };
     // 場面の頭で、ごく軽く寄る（画面は揺らさない）
     const punch = 1 + 0.025 * (1 - MV.ease.out(MV.prog(lt, 0, 0.35)));

@@ -25,9 +25,12 @@ const FF = ['-hide_banner', '-loglevel', 'error', '-y'];
 function shortPlan(plan, endcard) {
   const a = plan.hook.start, b = plan.hook.end;
   const p = JSON.parse(JSON.stringify(plan));
-  p.shots = p.shots.filter((s) => s.end > a && s.start < b).map((s) => Object.assign(s, { start: Math.max(s.start, a), end: Math.min(s.end, b) }));
+  // 場面の時刻は切りつめない（切りつめると場面の中の動きが頭からやり直しになり、MV と絵が変わる）。
+  // 頭に 0.2 秒より短くかかるだけの場面は外して、次の場面を頭まで延ばす（1〜2 コマだけ前の場面が映らないように）
+  p.shots = p.shots.filter((s) => s.end > a + 0.2 && s.start < b - 0.05);
+  if (p.shots.length && p.shots[0].start > a) p.shots[0].start = a;
   p.shots.push({ scene: 'end', start: b, end: b + endcard, variant: 0, params: { short: true }, slot: null });
-  p.lines = p.lines.filter((l) => l.start >= a - 0.2 && l.start < b - 0.3).map((l) => Object.assign(l, { end: Math.min(l.end, b - 0.05), cut: b }));
+  p.lines = p.lines.filter((l) => l.start >= a - 0.2 && l.start < b - 0.3).map((l) => Object.assign(l, { end: Math.min(l.end, b - 0.05), cut: Math.min(l.cut || Infinity, b) }));
   p.clipSources = (p.clipSources || []).filter((c) => c.shotEnd > a && c.shotStart < b).map((c) => Object.assign(c, { shotStart: Math.max(c.shotStart, a), shotEnd: Math.min(c.shotEnd, b) }));
   p.titleCard = null;
   p.range = { from: a, to: b + endcard };

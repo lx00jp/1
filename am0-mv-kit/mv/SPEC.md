@@ -14,6 +14,8 @@ MV.scene('name', {
 - `env` in build: `{ fmt:'wide'|'tall', wide:boolean, variant:number, R:()=>number (seeded random 0..1) }`.
 - `env` in update: `{ t (song time), lt, dur (shot length), p (lt/dur 0..1), fmt, wide, variant, params (object from the plan), beat:{i (beat index), ph (0..1 within beat), pulse (1 on the beat decaying to 0), per (seconds per beat)}, vocal (true while a lyric line is being sung), lines (lyric lines sung during this shot), cue(i) }`.
 - `env.cue(i)` = seconds (relative to shot start) when the i-th lyric line of this shot starts. Key story beats to cues, e.g. `const a = MV.prog(lt, env.cue(1), env.cue(1) + 0.5)`.
+- A shot in the plan may carry `cues` (array of song times in seconds, `null` = not set). When `cues[i]` is set, `env.cue(i)` returns it (relative to shot start) instead of the i-th line. `plan.js` uses this for the bridge (last phrase of the last line) and for the morning walk that runs through the outro.
+- A lyric line may carry `phrases` (song time of each space-separated phrase). The label lights its characters phrase by phrase, and scenes may read `env.lines[k].phrases` for per-phrase motion (see `shelf` with `params.part === 'post'`).
 - HARD RULE — `update` must be a pure function of its arguments. Frames are rendered in parallel and out of order, so never accumulate state between calls, never use `Math.random()`, `Date`, timers, CSS animations or transitions. Set every animated attribute on every call. Use `env.R` / `MV.rng(seed)` at build time for randomness.
 - Performance: create elements once in `build`; in `update` only change attributes/styles. No blur filters on animated or large elements (use radial gradients for glows — see `P.defs`). Keep a scene under ~1200 DOM nodes.
 
