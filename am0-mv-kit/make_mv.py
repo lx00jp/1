@@ -27,6 +27,14 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent
 
 
+def shown(path):
+    """キットの中のファイルは、キットからの相対パスで見せる。"""
+    try:
+        return str(Path(path).resolve().relative_to(KIT))
+    except ValueError:
+        return str(path)
+
+
 def run(cmd, **kw):
     print("$", " ".join(str(c) for c in cmd), flush=True)
     subprocess.run([str(c) for c in cmd], check=True, **kw)
@@ -186,7 +194,8 @@ def main():
     # 確認用: 歌詞の時刻の一覧
     rep = [f"# 歌詞の時刻（{a.title}）", "", f"- 長さ {mmss(plan['duration'])} / テンポ {plan.get('bpm')} bpm",
            f"- 合わせ方: {tj.get('quality', {}).get('mode')} / 一致率 {tj.get('quality', {}).get('matched_ratio')} / 平均の確からしさ {tj.get('quality', {}).get('mean_conf')}",
-           f"- Short に使う範囲: {mmss(plan['hook']['start'])} 〜 {mmss(plan['hook']['end'])}", "",
+           f"- Short に使う範囲: {mmss(plan['hook']['start'])} 〜 {mmss(plan['hook']['end'])}",
+           f"- 使った時刻のファイル: {shown(timing)}（ずれた行は、このファイルの時刻を直す）", "",
            "| 開始 | 終了 | 確からしさ | 方法 | 歌詞 |", "|---|---|---|---|---|"]
     for l in tj.get("lines", []):
         rep.append(f"| {mmss(l['start'])} | {mmss(l['end'])} | {l.get('conf', 0):.2f} | {l.get('method', '')} | {l['text']} |")
