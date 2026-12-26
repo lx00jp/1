@@ -9,3 +9,6 @@
 mv/test/
 __pycache__/
 *.pyc
+/mvkit_models/
+_venv*/
+_uv/
