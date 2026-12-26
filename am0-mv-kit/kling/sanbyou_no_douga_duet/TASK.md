@@ -8,16 +8,17 @@ am0. の曲「3秒の動画 (Duet ver.)」の MV に入れる、午前れい（�
 ## 守ること
 1. am0. 専用。ほかのプロジェクト（Hour Zero など）の設定や素材は使わない。
 2. キャラクターは「午前れい」の女の子版と男の子版だけ。ほかの人物を足さない。デザインを変えない。スキルや前のメモに「未明いと」「am0_ito」とあっても、この作業では使わない（2026-12-27 に ry が午前れいに決めた）。
-3. Kling の操作は、ry がログイン済みのブラウザで行う。ログインしていなければ、ry に頼む。パスワードは聞かない。
+3. Kling AI（klingai.com）の操作は、ry がログイン済みのブラウザで行う。ログインしていなければ、ry に頼む。パスワードは聞かない。
 4. クレジットを使う前に、これから作る枚数と本数、画面に出ている消費クレジットと残りを ry に伝えて、返事を待つ。段階（下の 1〜4）ごとに行う。
 5. 課金、上位プラン、追加クレジットの案内が出たら、登録も購入もせずに閉じて ry に伝える。
 6. 公開、共有、投稿の操作はしない。
-7. モデルは最初に ry に選んでもらい、最後まで変えない。
+7. モデルと品質（標準か高品質か、解像度）は最初に ry に選んでもらい、最後まで変えない。
 8. 文を入れたあと、欄の中身を読み返して確かめてから生成を押す。
 9. できた絵と動画は、下の「6 点」で照合する。1 つでも違えば使わない。同じものの作り直しは 2 回まで。それでもそろわなければ、止めて ry に絵を見せる。
 10. 文に、実在の作品名、作家名、人物名を足さない。絵に文字を描かせない。左右を反転しない。
 11. ブラウザを操作する道具がこの会話に無い場合は、そのことを ry に伝え、下の文を貼る順番で示して止まる。
 12. Kling の画面や機能の名前が下の説明と違うときは、近い機能を使う。決められないときは ry に聞く。この文は、Kling ではまだ試していない。
+13. 正本の絵（1-2 と 2-2 で選んだ 1 枚）と、最初のクリップ `b02_full` は、できたら ry に見せて、OK をもらってから先へ進む。キャラクターが変わっていないかは、ry が決める。
 
 ## 作るもの
 | 段階 | 作るもの | 数 |
@@ -56,6 +57,8 @@ photorealistic, 3D render, chibi, child, long hair, twin tails, ponytail, hair o
 5. 荷札: 赤いひもの付いた紙の荷札 1 枚（「000」）
 6. 足元: ミントのプリーツスカート、白いルーズソックス、白い厚底スニーカー
 
+選んだ 1 枚を ry に見せて、OK をもらってから 1-3 に進む。
+
 ### 1-3. 顔（画像生成。正本を参照画像に入れる）
 ```text
 Original 2D anime character, a 20-year-old adult woman, about 6 heads tall, slim build. Lavender bob haircut with straight blunt bangs just above the eyebrows; the inner layer of her hair is a pastel hologram gradient of mint, pink and pale yellow; one curled lock of hair stands on top of her head. Sleepy half-closed eyes with violet-to-pink gradient irises, and each pupil is a small white ring like the digit zero. One small yellow star sticker on her own left cheek. Oversized navy blue varsity jacket with cream sleeves so long that they completely cover her hands; mint and pink striped ribbing at the collar, cuffs and hem; a round butter-yellow patch with the digit 0 on her own left chest. One paper luggage tag printed with 000 hangs from a red string on the right side of her chest. Mint green pleated skirt, white loose socks, white chunky sneakers with mint soles. Clean thin linework, soft two-tone cel shading, bright pastel pop colors, plain light grey background, even lighting. Same character as the reference image. Head and shoulders close-up, front view turned slightly, the white ring pupils, the star sticker on her left cheek and the hologram inner hair clearly visible, faint closed-mouth smile.
@@ -88,6 +91,8 @@ photorealistic, 3D render, chibi, child, long hair, ponytail, hair ornaments, vi
 5. 荷札: 赤いひもの付いた紙の荷札 1 枚（「000」）。左胸
 6. 足元: 紺の半ズボン、白いルーズソックス、白い厚底スニーカー
 
+選んだ 1 枚を ry に見せて、OK をもらってから 2-3 に進む。
+
 ### 2-3. 顔（画像生成。正本を参照画像に入れる）
 ```text
 Original 2D anime character, a 20-year-old adult man, about 6 heads tall, slim build. Short lavender hair with side-swept bangs and the ends flicking outward near the ears; the inner layer of his hair is a pastel hologram gradient of mint, pink and pale yellow; one curled lock of hair stands on top of his head. Sleepy half-closed eyes with violet-to-pink gradient irises, and each pupil is a small white ring like the digit zero. Slightly thick straight eyebrows. One small yellow star sticker on his own right cheek. Oversized mint green pullover hoodie with the hood down, two cream drawstrings and a front pouch pocket; the sleeves are so long that they completely cover his hands; a round butter-yellow patch with the digit 0 on his own right chest. One paper luggage tag printed with 000 hangs from a red string on the left side of his chest. Navy blue knee-length shorts, white loose socks, white chunky sneakers with mint soles. Clean thin linework, soft two-tone cel shading, bright pastel pop colors, plain light grey background, even lighting. Same character as the reference image. Head and shoulders close-up, front view turned slightly, the white ring pupils, the star sticker on his right cheek and the hologram inner hair clearly visible, faint closed-mouth smile.
@@ -117,7 +122,7 @@ photorealistic, 3D render, chibi, child, extra characters, extra limbs, visible 
 - 緑の背景が途中で変わる: 「動き」の文の先頭に `Keep the plain green screen background.` を足す。
 - 男の子版のパーカー（ミント色）が緑と見分けにくい: 背景をマゼンタ 1 色にして作り直す（文の `chroma key green color (#00FF00)` を `magenta color (#FF00FF)` に、`green` を `magenta` に変える）。
 
-最初に `b02_full` を作る（ミント色のパーカーが緑にいちばん近いので、これで背景の色を決める）。
+最初に `b02_full` を作る（ミント色のパーカーが緑にいちばん近いので、これで背景の色を決める）。できたら ry に見せて、OK をもらってから残りの 3 本に進む。
 
 #### `b02_full`（男の子版、全身、左右にゆれる）
 開始フレーム（画像生成。16:9。要素 `am0_rei_boy_anime` を選ぶ）
