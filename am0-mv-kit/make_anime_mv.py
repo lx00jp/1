@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--workers", default="4")
     ap.add_argument("--crf", default="20", help="画質（小さいほどきれいで、ファイルが大きい。ラフは 23、仕上げは 18〜20 が目安）")
     ap.add_argument("--name", default=None, help="書き出すファイルの名前（拡張子なし）")
+    ap.add_argument("--tags", action="store_true", help="作業用: 右上の「ラフ」の札と、仮の絵の下の枠の名前を画面に出す（既定は出さない）")
     a = ap.parse_args()
     audio = Path(a.audio).resolve()
     song = json.loads(Path(a.song).read_text(encoding="utf-8"))
@@ -82,6 +83,8 @@ def main():
         cmd += ["--from", a.t0]
     if a.t1 is not None:
         cmd += ["--to", a.t1]
+    if a.tags:
+        cmd += ["--tags"]
     run(cmd)
     run([sys.executable, KIT / "mvkit" / "mv_pace.py", video])
     print("できました:", video, "（ラフ: " + rough + "）" if rough else "")

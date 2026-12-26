@@ -2,6 +2,7 @@
 /* アニメ調のカット表から、指定した時刻のコマを PNG で書き出す（確認用）。
  *   node still.js plan.json OUTDIR 12.5 40 151.2 ...
  *   node still.js plan.json OUTDIR --sheet 6      各カットの頭を、横 6 枚ずつの一覧にする（--from 秒 --to 秒 で範囲）
+ *   --tags 1 を付けると、作業用の札（右上の「ラフ」、仮の絵の下の枠の名前）を出す。
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -20,7 +21,7 @@ const path = require('path');
   page.on('pageerror', (e) => errs.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await page.goto('file://' + path.resolve(__dirname, 'stage.html'));
-  await page.evaluate(async (cfg) => { await MV.init(cfg); }, { fmt: 'wide', plan });
+  await page.evaluate(async (cfg) => { await MV.init(cfg); }, { fmt: 'wide', plan, tags: !!opt.tags });
   let times = ts.map(Number);
   if (opt.sheet) {
     const a = Number(opt.from || 0), b = Number(opt.to || plan.duration);

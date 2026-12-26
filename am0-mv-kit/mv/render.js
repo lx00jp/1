@@ -8,6 +8,7 @@
  *
  * コマは Chromium で 1 枚ずつ描き、ffmpeg で H.264 にする。--workers で並列数（既定 4）。
  * --clean を付けると歌詞と題字を消す（Kling の開始フレーム用）。
+ * --tags を付けると、アニメ調の画面に作業用の札（右上の「ラフ」、仮の絵の下の枠の名前）を出す。既定は出さない。
  */
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
@@ -67,7 +68,7 @@ async function worker(o) {
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));
   await page.goto('file://' + path.resolve(__dirname, o.stage || 'stage.html'));   // --stage anime/stage.html でアニメ調の画面を使う
-  await page.evaluate(async (cfg) => { await MV.init(cfg); }, { fmt, plan, spriteDir: 'assets/rei', clean: !!o.clean });
+  await page.evaluate(async (cfg) => { await MV.init(cfg); }, { fmt, plan, spriteDir: 'assets/rei', clean: !!o.clean, tags: !!o.tags });
   const ff = spawn('ffmpeg', [...FF, '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
     '-c:v', 'libx264', '-preset', o.preset || 'medium', '-crf', String(o.crf || 17), '-pix_fmt', 'yuv420p',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-r', String(fps), o.seg], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -111,8 +112,9 @@ async function main() {
     const seg = path.join(tmp, `seg_${String(k).padStart(2, '0')}.mp4`);
     segs.push(seg);
     const argv = [__filename, '--worker', '--planfile', planfile, '--fmt', fmt, '--a', a, '--b', b, '--t0', from, '--seg', seg, '--k', k, '--crf', o.crf || 17, '--preset', o.preset || 'medium'];
-    if (o.clean) argv.push('--clean');
     if (o.stage) argv.push('--stage', o.stage);
+    if (o.clean) argv.push('--clean');
+    if (o.tags) argv.push('--tags');
     jobs.push(new Promise((res, rej) => { const c = spawn(process.execPath, argv.map(String), { stdio: 'inherit' }); c.on('close', (code) => (code === 0 ? res() : rej(new Error(`worker ${k} が失敗 (${code})`)))); }));
   }
   await Promise.all(jobs);

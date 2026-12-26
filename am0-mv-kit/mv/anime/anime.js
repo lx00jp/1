@@ -5,6 +5,7 @@
  *   await MV.init({ fmt: 'wide', plan })   ->   await MV.render(t)
  *
  * 決まり: 画面全体は揺らさない。人物の左右は反転しない。全面が白や赤に光る点滅は入れない。
+ * 右上の「ラフ」の札と、仮の絵の下の枠の名前は出さない（ry の希望）。作業で見たいときだけ、init に tags: true を渡す。
  */
 (() => {
   const MV = (window.MV = {});
@@ -16,7 +17,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const def = (v, d) => (v === undefined ? d : v);
   const memo = {};
-  let plan, W, H, fps, shotEl, ovEl, FULL, cur = -1, live = [], ovKey = null, ovLive = [], uidN = 0, rOff, bOff;
+  let plan, W, H, fps, shotEl, ovEl, FULL, cur = -1, live = [], ovKey = null, ovLive = [], uidN = 0, rOff, bOff, TAGS = false;
 
   function rng(seed) {
     let a = seed >>> 0;
@@ -94,7 +95,7 @@
     if (e.duo) f.push(`url(#${duoFilter(e.duo[0], e.duo[1])})`);
     if (e.shadow) f.push(`drop-shadow(${(hh * 0.016).toFixed(1)}px ${(hh * 0.016).toFixed(1)}px 0 rgba(32,34,74,.85))`);
     h += `<img class="cf" style="${st}${f.length ? ';filter:' + f.join(' ') : ''}">`;
-    if (sl.ph && plan.rough && !e.notag) h += `<div class="tag" style="left:${cx.toFixed(1)}px;top:${(Math.min(by, reg.y + reg.h) - 58).toFixed(1)}px">仮 ${esc(e.slot)}</div>`;
+    if (TAGS && sl.ph && !e.notag) h += `<div class="tag" style="left:${cx.toFixed(1)}px;top:${(Math.min(by, reg.y + reg.h) - 58).toFixed(1)}px">仮 ${esc(e.slot)}</div>`;
     h += '</div>';
     post.push((list) => {
       const el = document.getElementById(id), imgs = [...el.querySelectorAll('img.cf')];
@@ -202,7 +203,7 @@
   }
 
   MV.init = async (cfg) => {
-    plan = cfg.plan; fps = plan.fps;
+    plan = cfg.plan; fps = plan.fps; TAGS = !!cfg.tags;
     W = cfg.fmt === 'tall' ? 1080 : 1920; H = cfg.fmt === 'tall' ? 1920 : 1080; FULL = { x: 0, y: 0, w: W, h: H };
     const view = document.getElementById('view');
     view.style.width = W + 'px'; view.style.height = H + 'px';
@@ -213,7 +214,7 @@
       '<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/><feOffset id="rgbB" in="b" dx="8" dy="0" result="b2"/>' +
       '<feBlend in="r2" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b2" mode="screen"/></filter>');
     rOff = document.getElementById('rgbR'); bOff = document.getElementById('rgbB');
-    if (plan.rough && !cfg.clean) document.getElementById('ui').innerHTML = `<div id="rough">${esc(plan.rough)}</div>`;
+    if (TAGS && plan.rough) document.getElementById('ui').innerHTML = `<div id="rough">${esc(plan.rough)}</div>`;
     await Promise.all(['900 120px "Zen Maru Gothic"', '700 60px "Zen Maru Gothic"', '400 40px "DotGothic16"'].map((f) => document.fonts.load(f, (plan.title || '') + 'あア亜a0')));
     await document.fonts.ready;
   };

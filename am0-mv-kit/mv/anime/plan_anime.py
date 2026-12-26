@@ -260,6 +260,9 @@ class Maker:
     def __init__(self, cut, song, seed):
         self.cut, self.song, self.rnd, self.n, self.last_bg = cut, song, random.Random(seed), {}, None
         self.last_text = None   # 直前の文字のカット（文字を出したまま背景だけ替えるときに使う）
+        self.used = set()       # 実際に使った枠
+        # Kling の動画が 1 本でもある人は、その動画だけを使う（仮の絵と Kling の絵を、同じ人で混ぜない）
+        self.pool = {w: {n: s for n, s in cut.items() if s["who"] == w and not (s["ph"] and any(not x["ph"] for x in cut.values() if x["who"] == w))} for w in {s["who"] for s in cut.values()}}
 
     def cyc(self, key, seq):
         i = self.n.get(key, 0)
@@ -267,9 +270,11 @@ class Maker:
         return seq[i % len(seq)]
 
     def co(self, who, framing, length, slot=None, **kw):
-        """切り抜きを 1 つ置く。slot で枠を名指しできる（無い名前なら、順番で選ぶ）。"""
-        names = sorted(n for n, s in self.cut.items() if s["who"] == who and s["framing"] == framing) or sorted(n for n, s in self.cut.items() if s["who"] == who)
-        name = slot if slot in self.cut else self.cyc(("slot", who, framing), names)
+        """切り抜きを 1 つ置く。slot で枠を名指しできる（無い名前や、使わない仮の絵なら、順番で選ぶ）。"""
+        pool = self.pool[who]
+        names = sorted(n for n, s in pool.items() if s["framing"] == framing) or sorted(pool)
+        name = slot if slot in pool else self.cyc(("slot", who, framing), names)
+        self.used.add(name)
         return dict({"k": "co", "slot": name, "ct": self.ct(name, length)}, **kw)
 
     def ct(self, name, length):
@@ -357,7 +362,7 @@ class Maker:
 
     def say(self, who, text, L, br=None, slot=None):
         """人物の顔と、その横の文字。slot は、使う枠の名指し。"""
-        who = self.cut[slot]["who"] if slot in self.cut else self.cyc("saywho", ["boy", "girl"]) if who == "both" else who
+        who = self.cut[slot]["who"] if slot in self.cut else self.cyc("saywho", ["boy", "girl"]) if who == "both" else who   # 名指しの枠が仮の絵で使えないときも、その枠の人を映す
         side = self.cyc(("say", who), [0, 1])
         return {"bg": self.bg(BGS[who], ["dots", "stripes"]),
                 "els": [self.co(who, "face", L, slot=slot, x=(0.22, 0.78)[side] if br is None else (0.19, 0.81)[side], shadow=True),
@@ -467,7 +472,8 @@ def main():
                     prev["b"] = min(prev["b"], a0 - 1 / FPS)
                     break
             overlays.append(ov)
-    notes = (["人物は仮の絵（シール調）"] if any(s["ph"] for s in cut.values()) else []) + ([] if timing else ["歌詞は未入力"])
+    ph_used = sorted(n for n in mk.used if cut[n]["ph"])   # 画面に出る仮の絵（Kling の動画がある人では、仮の絵の枠は使わない）
+    notes = (["人物は仮の絵（シール調）"] if ph_used else []) + ([] if timing else ["歌詞は未入力"])
     plan = {"fps": FPS, "duration": dur, "title": song["title"], "beat": A["beat_period"], "beat0": A["beats"][0], "cutouts": cut, "shots": shots, "overlays": overlays,
             "rough": ("ラフ：" + "／".join(notes)) if notes else None, "tiers": tiers, "who": who}
     Path(a.out).write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
@@ -475,7 +481,7 @@ def main():
     print(f"カット {len(shots)} 個（{dur / len(shots):.2f} 秒に 1 回）  10 秒ごと: {per10}")
     print("段階（小節ごと）:", "".join(map(str, tiers)))
     print("だれ（小節ごと）:", "".join({"boy": "男", "girl": "女", "both": "2"}[w] for w in who))
-    print("歌詞:", f"{len(timing['lines'])} 行" if timing else "なし", " 仮の絵:", sum(1 for s in cut.values() if s["ph"]), "/", len(cut))
+    print("歌詞:", f"{len(timing['lines'])} 行" if timing else "なし", " 使う枠:", len(mk.used), "/", len(cut), " そのうち仮の絵:", len(ph_used), " Kling:", len(mk.used) - len(ph_used))
 
 
 if __name__ == "__main__":
