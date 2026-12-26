@@ -1,0 +1,11 @@
+# 音源と書き出した動画は入れない
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.mp4
+/out/
+/clips/
+mv/test/
+__pycache__/
+*.pyc

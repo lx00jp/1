@@ -1,0 +1,49 @@
+@font-face { font-family: "Zen Maru Gothic"; src: url("../fonts/ZenMaruGothic-Black.ttf"); font-weight: 900; }
+@font-face { font-family: "Zen Maru Gothic"; src: url("../fonts/ZenMaruGothic-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "DotGothic16"; src: url("../fonts/DotGothic16-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Klee One"; src: url("../fonts/KleeOne-SemiBold.ttf"); font-weight: 600; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #12142F; overflow: hidden; }
+#view { position: relative; overflow: hidden; background: #12142F; }
+#world { position: absolute; width: 1920px; height: 1920px; }
+.scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1920px; overflow: hidden; transform-origin: 960px 960px; }
+#clip, #lyrics, #overlay, #grain { position: absolute; inset: 0; pointer-events: none; }
+
+/* 午前れい */
+.rei { position: absolute; left: 0; top: 0; width: 810px; height: 1050px; transform-origin: 405px 969px; will-change: transform; }
+.rei img { position: absolute; left: 0; top: 0; width: 810px; height: 1050px; }
+
+/* 歌詞のラベルシール */
+.lyr { position: absolute; inset: 0; }
+.lab { position: absolute; white-space: nowrap; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; color: #20224A;
+  background: #FFFFFF; border-radius: .3em; padding: .1em .46em .15em; line-height: 1.25; letter-spacing: .02em;
+  box-shadow: 0 .1em 0 rgba(8, 10, 44, .6), 0 .22em .5em rgba(8, 10, 44, .35); transform-origin: 50% 50%; }
+.lab.hook { background: #FFD666; }
+.lab.dark { background: #20224A; color: #FFFFFF; box-shadow: 0 0 0 5px #FFFFFF, 0 .22em .5em rgba(8, 10, 44, .45); }
+.lab.soft { background: #FFF6E6; }
+.ch { display: inline-block; }
+
+/* Kling の動画を貼る窓 */
+.clipframe { position: absolute; border: 16px solid #FFFFFF; border-radius: 34px; overflow: hidden; background: #12142F;
+  box-shadow: 0 26px 40px rgba(6, 8, 36, .55); transform-origin: 50% 50%; }
+.clipframe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* 題字 */
+.bug { position: absolute; font-family: "DotGothic16", monospace; font-size: 34px; letter-spacing: .1em; color: #FFFFFF; opacity: .55; }
+body.wide .bug { left: 48px; top: 36px; }
+body.tall .bug { left: 44px; top: 150px; }
+.titlecard { position: absolute; text-align: center; background: #FFFFFF; border-radius: 30px; padding: 26px 56px 30px;
+  box-shadow: 0 12px 0 rgba(8, 10, 44, .6), 0 30px 50px rgba(8, 10, 44, .4); transform-origin: 50% 50%; }
+body.wide .titlecard { left: 50%; top: 31%; }
+body.tall .titlecard { left: 50%; top: 27%; }
+.titlecard .t1 { font-family: "Zen Maru Gothic"; font-weight: 900; color: #20224A; white-space: nowrap; }
+body.wide .titlecard .t1 { font-size: 120px; }
+body.tall .titlecard .t1 { font-size: 84px; }
+.titlecard .t2 { font-family: "DotGothic16"; color: #5A49C7; letter-spacing: .2em; margin-top: 6px; }
+body.wide .titlecard .t2 { font-size: 46px; }
+body.tall .titlecard .t2 { font-size: 40px; }
+
+/* 紙の粒 */
+#grain { background-image: url("assets/grain.png"); background-size: 512px 512px; opacity: .13; mix-blend-mode: soft-light; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(4,6,30,.42) 100%); }
