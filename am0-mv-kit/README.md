@@ -74,6 +74,12 @@ python3 make_mv.py わすれものセンター_Female_ver._1.wav --song song/ele
 | `kling/anime/` | アニメ調の午前れいを Kling AI で作る貼り付け表（これからの正本） |
 | `kling/wasuremono_electro_swing/` | この曲の Kling AI 用の素材セット（クリップごとの文） |
 | `char/sheet_heads.py` | 等身の見本（いまの版と二等身）を書き出す |
+| `char/boy.py` `char/sheet_boy.py` | 午前れいの男の子版（ミント色のパーカー）を描くコードと、見本・Kling 用の絵を書き出すコード |
+| `kling/anime_boy/` | アニメ調の男の子版を Kling AI で作る貼り付け表と、参照に入れる絵 |
+| `kling/sanbyou_no_douga_duet/` | 「3秒の動画（Duet ver.）」の Kling AI 用の素材セット（緑の背景のクリップ） |
+| `make_anime_mv.py` | アニメ調の MV を作る（下の「アニメ調の MV」） |
+| `mv/anime/` | アニメ調の MV の部品。`prep_cutouts.py`（背景を消して人物を切り抜く）、`chunk_times.py`（歌詞のかたまりごとの時刻）、`plan_anime.py`（カット表）、`anime.js` `anime.css` `stage.html`（描く部分）、`still.js`（確認用の絵） |
+| `mvkit/mv_pace.py` | できた動画の、切り替えの回数・動きの大きさ・点滅を測る |
 | `fonts/` | 使っているフォント（SIL Open Font License。ライセンス文を同梱） |
 
 ## 場面
@@ -100,6 +106,24 @@ python3 make_mv.py わすれものセンター_Female_ver._1.wav --song song/ele
 
 ## Kling の動画を入れる
 `clips/` に `枠の名前.mp4`（`pre1` `cho1a` `cho1b` `verse2` `pre2` `cho2a` `cho2b` `post1` `bridge` `finala` `finalb` `outro`）を置くと、その場面の頭に白いふちの窓として入ります。縦用は `枠の名前_tall.mp4`。無くても MV は完成します。
+
+## アニメ調の MV（切り抜いた人物、大きい歌詞の文字、速い切り替え）
+午前れいの女の子版と男の子版を、色の面・網点・集中線の上に切り抜きで置き、拍に合わせて切り替えます。サビの歌詞は、歌に合わせて大きい文字で出します。画面はゆらしません。人物の左右も反転しません。
+
+```bash
+python3 make_anime_mv.py "曲.wav" --song song/sanbyou_duet.json
+```
+
+- 曲の設定（`song/sanbyou_duet.json`）に、歌詞（`lyrics`）、大きい文字の区切り方（`chunks`）、歌詞の時刻（`timing`）、Kling の動画を置くフォルダー（`clips`）、枠（`slots`）を書きます。
+- 歌詞は、ry が渡した正しい歌詞のファイルだけを使います。`[Verse 1: Male]` のような印から、だれが歌う所か（男の子版・女の子版・2 人）と、サビ（大きい文字）かどうかを決めます。`(soft)` のような合図は画面に出しません。
+- 歌詞の時刻のファイルが無ければ、`mvkit/align.py` で歌に合わせて作ります。`--retime` で作り直します。時刻は推定なので、ずれている所はファイルの数字を直します。
+- `clips/曲の名前/` に `枠の名前.mp4`（`g01_face.mp4` など）を置くと、背景の色（緑 `#00FF00`。マゼンタ、青、白も可）を消して切り抜きます。置いていない枠は、シール調の絵を仮に使い、画面の右上に「ラフ」と出します。
+- 大きい文字の区切り方のファイル（`song/chunks_sanbyou_duet.json`）には、行ごとの区切り（`chunks`）のほかに、静かな所でも大きく出す行（`big`）、その行が出てから切り替えない秒数（`hold`）、その行で使う人物の枠（`slot`）を書けます。
+- 大きい文字は、4 文字なら 0.42 秒、5 文字以上なら 0.6 秒は出したままにします。その間に切り替えの時刻が来たら、文字は動かさず、背景の色と模様だけを替えます。
+- サビ以外の行は、縦書きの枠（まんがのナレーションの形）に入れて、画面の端に出します。
+- 書き出したあとに `mvkit/mv_pace.py` が、10 秒ごとの切り替えの回数、動きの大きさ、点滅の注意を表示します。
+- 画質は `--crf` で決めます（初期値 20。小さいほどきれいで、ファイルが大きい。ラフは 23 で約 100 MB）。
+- 一部だけ試すときは `--from 140 --to 160`。確認用の一覧は `node mv/anime/still.js out/work_anime/曲の名前/plan.json 出力先 --sheet 6 --from 10 --to 30`。
 
 ## 注意
 - Claude は音を聴けません。できた動画は、必ず人が通して見て聴いてから公開します。

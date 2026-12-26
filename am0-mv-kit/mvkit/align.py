@@ -1345,6 +1345,12 @@ def finalize(lines, sections, lt, env, duration, mode, log):
                           "stanza": ln["stanza"], "text": ln["text"],
                           "start": _r(o["start"]), "end": _r(max(o["end"], o["start"])),
                           "conf": _r(min(1.0, max(0.0, o["conf"])), 3), "method": o["method"]})
+        # per-mora times for kinetic lyrics: [mora index in the line, time of the recogniser's spike]
+        # (the spike comes about SPIKE_LEAD after the true onset of the syllable)
+        c = lt[ln["i"]] if ln["i"] < len(lt) else None
+        if o["method"] == "asr" and c and c.get("pairs"):
+            res_lines[-1]["n_morae"] = ln.get("n_morae", 0)
+            res_lines[-1]["marks"] = [[int(k), float(t)] for k, t, sm in c["pairs"] if sm >= GOOD_SIM]
     # sections
     res_secs = []
     for sec in sections:

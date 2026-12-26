@@ -1,0 +1,23 @@
+{
+  "title": "3秒の動画",
+  "version": "Duet ver.",
+  "artist": "am0.",
+  "name": "sanbyou_no_douga_duet",
+  "style": "anime",
+  "clips": "clips/sanbyou_no_douga_duet",
+  "kling": "kling/sanbyou_no_douga_duet/README.md",
+  "lyrics": "song/lyrics_sanbyou_duet.txt",
+  "chunks": "song/chunks_sanbyou_duet.json",
+  "timing": "song/timing_sanbyou_duet.json",
+  "parts": [],
+  "slots": [
+    {"name": "g01_face", "who": "girl", "framing": "face", "pose": {"eyes": "half", "mouth": "sing"}},
+    {"name": "g02_full", "who": "girl", "framing": "full", "pose": {"eyes": "happy", "mouth": "smile", "arm_l": 30, "arm_r": 30}},
+    {"name": "g03_look", "who": "girl", "framing": "face", "pose": {"eyes": "half", "mouth": "smile", "head": -6}},
+    {"name": "g04_phone", "who": "girl", "framing": "face", "pose": {"eyes": "closed", "mouth": "line", "head": 5}},
+    {"name": "b01_face", "who": "boy", "framing": "face", "pose": {"eyes": "half", "mouth": "sing"}},
+    {"name": "b02_full", "who": "boy", "framing": "full", "pose": {"eyes": "happy", "mouth": "smile", "arm_l": 30, "arm_r": 30}},
+    {"name": "b03_look", "who": "boy", "framing": "face", "pose": {"eyes": "half", "mouth": "smile", "head": 6}},
+    {"name": "b04_phone", "who": "boy", "framing": "face", "pose": {"eyes": "closed", "mouth": "line", "head": -5}}
+  ]
+}

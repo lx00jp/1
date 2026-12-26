@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""午前れいに近い男の子（下がき）。髪と顔は rei.py の部品を元にし、服は午前れいと変える（3 案）。正面のみ。
+"""午前れい（男の子版）。髪と顔は rei.py の部品を元にし、服はミントのパーカーと紺の半ズボン。正面のみ。
 
-下がきです。使うかどうかは ry が決めます。決まるまで、MV とスキルには使いません。
+2026-12-27 に ry が、服を「A（パーカー）」に決め、MV で女の子版と並べて使うと決めた。
+シール調の絵で、MV では Kling のクリップが来るまでの仮の絵と、Kling に渡す参照に使う。別の名前は、まだ付いていない。
 
 使い方（見本の 1 枚）:
     python3 sheet_boy.py OUTDIR
-    node ../bake.js OUTDIR/sheet_boy.html OUTDIR/sheet_boy.png 2400 1350
+    node bake.js OUTDIR/sheet_boy.html OUTDIR/sheet_boy.png 2400 1350
 """
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rei
 
 P = rei.PAL
@@ -37,24 +38,12 @@ def front_hair(p, uid):
     return "".join(s)
 
 
-YEL_SH = "#F2BE45"   # 黄色の影
-
-
 def shorts(p, fill, shade):
     k, st = p["ink"], rei._st(p)
     return (f'<path d="M 400 872 L 600 872 L 612 976 Q 556 992 503 978 L 500 944 L 497 978 Q 444 992 388 976 Z" fill="{fill}" {st}/>'
             f'<path d="M 576 880 L 600 876 L 612 976 Q 598 981 584 984 Z" fill="{shade}"/>'
             f'<path d="M 391 956 Q 444 972 497 958 M 503 958 Q 556 972 609 956" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".55"/>'
             f'<path d="M 500 904 L 500 944" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".55"/>')
-
-
-def pants(p, fill, shade):
-    """長ズボン（くつの上まで）。"""
-    k, st = p["ink"], rei._st(p)
-    return (f'<path d="M 400 872 L 600 872 L 606 1162 Q 553 1172 500 1162 Q 447 1172 394 1162 Z" fill="{fill}" {st}/>'
-            f'<path d="M 578 880 L 600 876 L 606 1162 Q 596 1165 584 1167 Z" fill="{shade}"/>'
-            f'<path d="M 500 950 L 500 1160" fill="none" stroke="{k}" stroke-width="5" stroke-linecap="round"/>'
-            f'<path d="M 397 1138 Q 447 1150 497 1140 M 503 1140 Q 553 1150 603 1138" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".55"/>')
 
 
 def arm(p, angle, side, fill, shade, cuff, r1=None, r2=None):
@@ -99,8 +88,8 @@ def patch_and_tag(p, ring=None):
     return "".join(s)
 
 
-def outfit_hoodie(p, arm_l, arm_r, leg_l, leg_r):
-    """A パーカー: ミントのパーカー、紺の半ズボン（午前れいと、上と下の色が逆）。"""
+def outfit(p, arm_l, arm_r, leg_l, leg_r):
+    """ミントのパーカー、紺の半ズボン（午前れいと、上と下の色が逆）。"""
     k, st = p["ink"], rei._st(p)
     M, MS, N, NS = p["skirt"], p["skirt_sh"], p["jacket"], p["jacket_sh"]
     s = []
@@ -126,63 +115,12 @@ def outfit_hoodie(p, arm_l, arm_r, leg_l, leg_r):
     return "".join(s)
 
 
-def outfit_vest(p, arm_l, arm_r, leg_l, leg_r):
-    """B ベスト: 黄色い中わたのベスト、生成りの長そで、紺の長ズボン。"""
-    k, st = p["ink"], rei._st(p)
-    Y, N, NS, C, CS = p["zero"], p["jacket"], p["jacket_sh"], p["sleeve"], p["sleeve_sh"]
-    s = []
-    A = s.append
-    A(rei._leg(p, 458, leg_l))
-    A(rei._leg(p, 542, leg_r))
-    A(pants(p, N, NS))
-    A(f'<path d="M 472 540 L 472 606 Q 500 620 528 606 L 528 540 Z" fill="{p["skin_sh"]}" {st}/>')
-    A(torso(p, Y, YEL_SH, YEL_SH))
-    # 中わたのぬい目と、前のファスナー
-    for y in (702, 780):
-        A(f'<path d="M {344 - (y - 692) * 0.09:.0f} {y} Q 500 {y + 30} {656 + (y - 692) * 0.09:.0f} {y}" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".5"/>')
-    A(f'<path d="M 500 640 L 500 902" fill="none" stroke="{k}" stroke-width="5" stroke-linecap="round"/>')
-    A(patch_and_tag(p))
-    A(arm(p, arm_l, -1, C, CS, C, N))
-    A(arm(p, arm_r, 1, C, CS, C, N))
-    # 立ったえり
-    A(f'<path d="M 436 582 Q 500 626 564 582 L 574 620 Q 500 668 426 620 Z" fill="{Y}" {st}/>')
-    A(f'<path d="M 500 624 L 500 644" fill="none" stroke="{k}" stroke-width="5" stroke-linecap="round"/>')
-    return "".join(s)
-
-
-def outfit_suit(p, arm_l, arm_r, leg_l, leg_r):
-    """C つなぎ: 紺のつなぎ。えりとそで口が生成り。"""
-    k, st = p["ink"], rei._st(p)
-    N, NS, C = p["jacket"], p["jacket_sh"], p["sleeve"]
-    s = []
-    A = s.append
-    A(rei._leg(p, 458, leg_l))
-    A(rei._leg(p, 542, leg_r))
-    A(pants(p, N, NS))
-    A(f'<path d="M 472 540 L 472 606 Q 500 620 528 606 L 528 540 Z" fill="{p["skin_sh"]}" {st}/>')
-    A(torso(p, N, NS, NS))
-    # 前のファスナーと、ベルトの金具
-    A(f'<path d="M 500 650 L 500 866" fill="none" stroke="{k}" stroke-width="5" stroke-linecap="round"/>')
-    A(f'<rect x="478" y="872" width="44" height="34" rx="6" fill="{p["zero"]}" stroke="{k}" stroke-width="5"/>')
-    A(patch_and_tag(p))
-    A(arm(p, arm_l, -1, N, NS, C, p["rib_a"], p["rib_b"]))
-    A(arm(p, arm_r, 1, N, NS, C, p["rib_a"], p["rib_b"]))
-    # 生成りのえり
-    A(f'<path d="M 432 590 L 500 646 L 466 676 L 420 622 Z" fill="{C}" {st}/>')
-    A(f'<path d="M 568 590 L 500 646 L 534 676 L 580 622 Z" fill="{C}" {st}/>')
-    return "".join(s)
-
-
-OUTFITS = {"hoodie": outfit_hoodie, "vest": outfit_vest, "suit": outfit_suit}
-
-
-def front(p=P, uid="", eyes="half", mouth="flat", head=0, arm_l=12, arm_r=12, leg_l=0, leg_r=0, heads=None,
-          outfit="hoodie"):
+def front(p=P, uid="", eyes="half", mouth="flat", head=0, arm_l=12, arm_r=12, leg_l=0, leg_r=0, heads=None):
     k = p["ink"]
     kh, kb = rei._prop(heads)
     hg = f'transform="rotate({head} 500 566)"'
     with rei._part(kb):
-        body = OUTFITS[outfit](p, arm_l, arm_r, leg_l, leg_r)
+        body = outfit(p, arm_l, arm_r, leg_l, leg_r)
     with rei._part(kh):
         st = rei._st(p)
         hair_b = f'<g {hg}>{back_hair(p, uid)}</g>'
