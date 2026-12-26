@@ -1,447 +1,865 @@
 <!DOCTYPE html>
-<html lang="ja" class="scroll-pt-20 motion-safe:scroll-smooth">
+<html lang="ja" class="scroll-pt-14 motion-safe:scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Application Engineer | AI/LLM × Data Infrastructure</title>
-  <meta name="description" content="大規模データを活用し、AI Agent・RAGを本番プロダクトに組み込むアプリケーションエンジニアのポートフォリオ">
+  <title>Application Engineer ポートフォリオ</title>
+  <meta name="claude:search" content="AI/LLMとデータ基盤を扱うアプリケーションエンジニアの、日本語のポートフォリオサイト。求人で求められることに青いペンで答えを書き込んだ回答書が最初にあり、青い文字だけを残して短い時間で読める。クリエイターを探すAI Agentの動く見本とチャット、検索方法を12問で採点した表、実績の課題と設計、仕事の進め方を載せている。白い紙、スレートグレー、青いペンの見た目。">
+  <meta name="description" content="大規模データを活用し、AI Agent・RAGを本番プロダクトに組み込むアプリケーションエンジニアのポートフォリオ。求人の要件ごとに、できることと実績をまとめています。">
+  <meta name="theme-color" content="#0f172b">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap">
   <style type="text/tailwindcss">
-    @layer base {
-      h1, h2, h3, p, li, dd { word-break: auto-phrase; overflow-wrap: anywhere; }
-      h1, h2, h3 { text-wrap: balance; }
-      :focus-visible { @apply outline-2 outline-offset-2 outline-blue-500; }
+    @theme {
+      --font-sans: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", sans-serif;
+      --font-mono: "BIZ UDGothic", "Osaka-Mono", monospace;
+      --font-pen: "Klee One", "Hiragino Maru Gothic ProN", "Yu Gothic", cursive;
+      --color-ink: #1c4fd6;
     }
+
+    @layer base {
+      :root { color-scheme: light; }
+      h1, h2, h3, p, li, th, td, dd { word-break: auto-phrase; overflow-wrap: anywhere; line-break: strict; }
+      h1, h2, h3, .ink { text-wrap: balance; }
+      h2 { @apply text-3xl leading-tight font-bold text-slate-900 lg:text-4xl; }
+      h3 { @apply text-xl font-bold text-slate-900; }
+      button { cursor: pointer; }
+      :focus-visible { @apply outline-3 outline-offset-3 outline-blue-500; }
+    }
+
     @layer components {
-      .wrap { @apply mx-auto max-w-6xl px-5 sm:px-8; }
-      .section-title { @apply text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl; }
-      .tag { @apply rounded-md bg-slate-100 px-2.5 py-1 text-sm text-slate-700; }
-      .step { @apply rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm font-medium text-slate-700; }
-      .arrow { @apply text-xs text-blue-500; }
+      .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-8 print:px-0; }
+      .ink { @apply font-pen font-semibold text-ink; }
+      .pill { @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-5 font-bold; }
+      .chip { @apply min-h-11 rounded-full border border-slate-400 bg-white px-4 text-left text-sm text-slate-800; }
+      .chip:hover, .chip[aria-pressed="true"] { @apply border-slate-800 bg-slate-800 text-white; }
+
+      .form { @apply w-full border-collapse border-2 border-slate-600 bg-white text-left text-slate-700; }
+      .form th, .form td { @apply border border-slate-300 px-3 py-2.5; }
+      .form :is(thead, tfoot) th, .form .label { @apply bg-slate-100 text-sm font-bold text-slate-700; }
+      .rows .label { @apply w-28 align-top leading-[1.8rem]; }
+      .aside { @apply text-xl xl:float-right xl:ml-4; }
+
+      .exam :is(th, td):not(:first-child) { @apply w-[17%] px-1 text-center; }
+      .exam tbody :is(th, td) { @apply py-1.5; }
+      .exam tbody th { @apply text-sm leading-snug font-normal text-pretty sm:text-[15px]; }
+      .exam tfoot td { @apply text-slate-900 sm:text-lg; }
+
+      .answers tbody th { @apply text-[15px] leading-normal font-bold text-slate-800; }
+      .answers small { @apply block text-[13px] leading-normal font-normal text-slate-500; }
+      .answers .group { @apply bg-slate-100 text-center tracking-[.25em]; }
+      .answers .ink { @apply inline-block -rotate-[.4deg] text-[clamp(1.1rem,4.9vw,1.3rem)] leading-snug xl:text-[1.4rem] xl:whitespace-nowrap; }
+      .answers tbody td, .answers tbody th { @apply py-1.5; }
+      .answers a { @apply inline-flex min-h-11 items-center text-sm whitespace-nowrap underline underline-offset-4; }
+
+      .marked { @apply relative inline-block whitespace-nowrap; }
+      .stroke { @apply pointer-events-none inline-block size-5 overflow-visible align-middle text-ink; }
+      .marked .stroke { @apply absolute inset-0 size-full; }
+      .stroke path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+      .me { @apply max-w-[85%] self-end rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 whitespace-pre-line text-white; }
+      .bot { @apply max-w-[92%] self-start rounded-2xl rounded-bl-sm bg-slate-100 px-4 py-2.5 whitespace-pre-line text-slate-800; }
+      .bot dl { @apply mt-2.5 border-t border-slate-300 pt-2.5; }
+      .bot dt { @apply font-bold; }
+      .bot dd { @apply text-sm; }
+      .bot small { @apply mt-2.5 block text-[13px] text-slate-600; }
+      .tool { @apply font-mono text-[13px] leading-relaxed whitespace-pre-line text-slate-500; }
+    }
+
+    .only .fade :not(.ink, .ink *, .marked, .stroke, .stroke *) { color: var(--color-slate-300) !important; }
+    .only .marked { color: var(--color-slate-800); }
+
+    @media (width >= 40rem) {
+      .answers .group { writing-mode: vertical-rl; text-orientation: upright; width: 2.75rem; padding-inline: .25rem; }
+    }
+    @media (width < 40rem) {
+      .form.stack, .stack caption, .stack tbody, .stack :is(tbody, tfoot) :is(th, td) { display: block; }
+      .stack caption { padding-top: .6rem; }
+      .stack thead { @apply sr-only; }
+      .stack tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+      .stack tr > * { border-width: 0 0 1px !important; }
+      .rows .label { width: auto; grid-column: 1 / -1; padding-block: .35rem !important; }
+      .rows td { grid-column: 1 / -1; }
+      .answers .group { grid-area: 1 / 1 / 2 / 3; text-align: left; }
+      .answers .need { grid-area: 2 / 1; border: 0 !important; padding-bottom: 0 !important; }
+      .answers .proof { grid-area: 2 / 2; border: 0 !important; padding-block: 0 !important; }
+      .answers .reply { grid-area: 3 / 1 / 4 / 3; padding-top: .1rem !important; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .draw path { stroke-dasharray: 1; animation: draw .5s ease-in-out backwards; }
+      @keyframes draw { 0% { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
+    }
+    @media print {
+      @page { size: A4; margin: 11mm; }
+      html { font-size: 11px; }
+      .form tbody th, #approach p { font-size: 1.1rem; }
+      .form small { font-size: 1rem; }
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .form { break-inside: avoid; }
+      .exam tbody :is(th, td) { padding-block: .15rem; }
+      tfoot { display: table-row-group; }
+      #work-2, #approach { break-before: page; }
     }
   </style>
 </head>
-<body class="bg-white leading-relaxed text-slate-600 antialiased">
+<body class="bg-white font-sans leading-[1.8] text-slate-700 antialiased">
 
-  <header class="fixed inset-x-0 top-0 z-40 border-b border-slate-800 bg-slate-900/95 text-slate-300 backdrop-blur">
-    <nav class="wrap flex h-16 items-center justify-between" aria-label="メイン">
-      <a href="#top" class="text-lg font-bold text-white">Portfolio</a>
-      <div class="hidden gap-8 text-sm font-medium md:flex">
-        <a href="#about" class="transition-colors hover:text-white">About</a>
-        <a href="#skills" class="transition-colors hover:text-white">Skills</a>
-        <a href="#projects" class="transition-colors hover:text-white">Projects</a>
-        <a href="#approach" class="transition-colors hover:text-white">Approach</a>
-      </div>
-      <button id="menu-btn" type="button" class="-mr-2 size-11 cursor-pointer text-xl text-white md:hidden" aria-label="メニュー" aria-expanded="false" aria-controls="menu">
-        <i class="fa-solid fa-bars" aria-hidden="true"></i>
-      </button>
+  <header class="fixed inset-x-0 top-0 z-40 bg-slate-900 text-white print:hidden">
+    <nav class="wrap flex h-14 items-center gap-1 text-sm font-bold sm:gap-4" aria-label="ページ内の移動">
+      <a href="#top" id="brand" class="mr-auto flex min-h-11 items-center text-base">Portfolio</a>
+      <button type="button" id="restore" class="mr-auto min-h-11 underline underline-offset-4" hidden>黒い文字を戻す</button>
+      <a href="#work-1" class="flex min-h-11 items-center px-2 hover:underline">実績</a>
+      <a href="#approach" class="flex min-h-11 items-center px-2 hover:underline">進め方</a>
+      <a href="#about" class="-mr-2 flex min-h-11 items-center px-2 hover:underline">自己紹介</a>
     </nav>
-    <div id="menu" class="border-t border-slate-800 px-5 py-2 md:hidden" hidden>
-      <a href="#about" class="block py-3 font-medium">About</a>
-      <a href="#skills" class="block py-3 font-medium">Skills</a>
-      <a href="#projects" class="block py-3 font-medium">Projects</a>
-      <a href="#approach" class="block py-3 font-medium">Approach</a>
-    </div>
   </header>
 
-  <main id="top">
-    <section class="bg-linear-to-br from-slate-900 via-slate-900 to-blue-950 pt-16 text-slate-300">
-      <div class="wrap grid items-center gap-12 py-20 lg:grid-cols-[1.15fr_1fr] lg:py-32">
+  <main>
+    <section id="top" class="overflow-hidden bg-slate-800 pt-14 text-white print:bg-white print:pt-0 print:text-slate-900">
+      <div class="wrap grid gap-8 py-8 xl:grid-cols-[22rem_minmax(0,1fr)] xl:gap-10 xl:py-8 print:block print:p-0">
+        <div class="relative xl:flex xl:flex-col">
+          <p class="text-lg leading-snug font-bold">Application Engineer<span class="block font-normal text-slate-300 print:text-slate-600">AI/LLM × Data Infrastructure</span></p>
+          <h1 class="mt-5 text-[clamp(2.1rem,1.35rem+2.6vw,3rem)] leading-[1.3] font-bold print:mt-2 print:text-2xl">青い文字だけ読めば、30秒でわかります。</h1>
+          <p class="mt-5 max-w-xl text-slate-200 print:mb-3 print:text-slate-700">求人の要件に、青いペンで答えを書き込みました。大規模データを活用し、AI&nbsp;Agent・RAGを本番プロダクトに組み込む、アプリケーションエンジニアです。</p>
+          <div class="mt-7 flex flex-wrap gap-2.5 print:hidden">
+            <button type="button" id="only" class="pill bg-white font-pen text-[17px] text-ink hover:bg-blue-50">青い文字だけ残す</button>
+            <a href="#work-1" class="pill border border-slate-400 hover:bg-slate-700">実績を見る<i class="fa-solid fa-arrow-down text-sm" aria-hidden="true"></i></a>
+          </div>
+          <svg class="absolute -right-6 bottom-0 hidden w-72 -rotate-[14deg] sm:block xl:static xl:mt-auto xl:mb-6 xl:w-[106%] xl:-rotate-[11deg] print:hidden" viewBox="0 0 470 96" aria-hidden="true">
+            <defs>
+              <linearGradient id="barrel" x2="0" y2="1"><stop offset="0" stop-color="#6b93ff"/><stop offset=".38" stop-color="#2459ea"/><stop offset="1" stop-color="#112c84"/></linearGradient>
+              <linearGradient id="metal" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#b6c1d0"/><stop offset="1" stop-color="#566377"/></linearGradient>
+              <linearGradient id="rubber" x2="0" y2="1"><stop offset="0" stop-color="#4b5a70"/><stop offset=".4" stop-color="#1b2638"/><stop offset="1" stop-color="#070c15"/></linearGradient>
+            </defs>
+            <path d="M4 52h30l6-8h342l56 16v6l-56 14H40l-6-6H4z" fill="#0a101c" opacity=".5" style="filter: blur(6px)"/>
+            <rect x="2" y="24" width="30" height="16" rx="5" fill="url(#metal)"/>
+            <rect x="28" y="17" width="12" height="30" rx="3" fill="url(#metal)"/>
+            <rect x="38" y="13" width="252" height="38" rx="7" fill="url(#barrel)"/>
+            <rect x="46" y="18" width="236" height="4.5" rx="2.2" fill="#fff" opacity=".45"/>
+            <path d="M32 9h134c9 0 13 5 13 9v3c0 2-3 3-5 1l-4-3H32z" fill="url(#metal)"/>
+            <rect x="286" y="11" width="11" height="42" rx="2.5" fill="url(#metal)"/>
+            <path d="M297 14h84c4 0 6 2 6 5v26c0 3-2 5-6 5h-84z" fill="url(#rubber)"/>
+            <path d="M311 15v34M324 15v34M337 15v34M350 15v34M363 15v34" stroke="#5a6a82" stroke-width="2.5" opacity=".7"/>
+            <path d="M387 16l50 11.500v9L387 48z" fill="url(#metal)"/>
+            <path d="M437 28.500l18 2.700v1.800l-18 2.500z" fill="#8492a6"/>
+            <circle cx="455.500" cy="32.100" r="2.200" fill="#1c4fd6"/>
+          </svg>
+        </div>
+
+        <div class="fade bg-white p-3 text-slate-700 shadow-2xl sm:p-5 print:p-0 print:shadow-none">
+          <table class="form stack answers">
+            <caption class="pb-2.5 text-xl leading-normal font-bold tracking-[.35em] text-slate-900">要件回答書</caption>
+            <thead>
+              <tr><th scope="col" colspan="2">求められること</th><th scope="col">回答</th><th scope="col">根拠</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="rowgroup" rowspan="4" class="group">仕事内容</th>
+                <th scope="row" class="need"><span class="marked" data-mark="ring">AI Agent</span>の設計・実装<small>Google&nbsp;ADK、Tool&nbsp;use</small></th>
+                <td class="reply"><span class="ink">根拠つきで推薦するAgentを実装</span></td>
+                <td class="proof"><a href="#work-1">実績1</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="need">RAG・<span class="marked" data-mark="line">自動マッチング</span>の開発<small>LLM&nbsp;API、RAG、SQL</small></th>
+                <td class="reply"><span class="ink">数字はSQL、文脈はRAGに分担</span></td>
+                <td class="proof"><a href="#work-1">実績1</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="need">AI/LLMプロダクトの<span class="marked" data-mark="ring">評価設計</span><small>Evals</small></th>
+                <td class="reply"><span class="ink">検索と生成を分け、数字で比べる</span></td>
+                <td class="proof"><a href="#work-2">実績2</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="need"><span class="marked" data-mark="line">データ基盤</span>・パイプラインの開発<small>Python、SQL、BigQuery、GCP</small></th>
+                <td class="reply"><span class="ink">必要なデータを、正しくAIに渡す</span></td>
+                <td class="proof"><a href="#work-1">実績1</a></td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th scope="rowgroup" class="group">経験</th>
+                <th scope="row" class="need">仕様提案からリリースまで<span class="marked" data-mark="ring">一気通貫</span><small>要件整理、GitHub、CI/CD</small></th>
+                <td class="reply"><span class="ink">提案、設計、実装、公開まで担当</span></td>
+                <td class="proof"><a href="#about">自己紹介</a></td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th scope="rowgroup" rowspan="3" class="group">人物像</th>
+                <th scope="row" class="need">複雑な要件の<span class="marked" data-mark="line">整理</span>と<span class="whitespace-nowrap">方針づくり</span></th>
+                <td class="reply"><span class="ink">誰の判断を助けるかを先に決める</span></td>
+                <td class="proof"><a href="#approach">進め方</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="need">技術の理想と事業要求の<span class="marked" data-mark="line">バランス</span></th>
+                <td class="reply"><span class="ink">何を優先したか、理由を説明する</span></td>
+                <td class="proof"><a href="#approach">進め方</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="need">クリエイターエコノミーへの<span class="marked" data-mark="ring">関心</span></th>
+                <td class="reply"><span class="ink">データで良い出会いを増やしたい</span></td>
+                <td class="proof"><a href="#about">自己紹介</a></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="mt-1 text-right text-sm">以上</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="work-1" class="fade">
+      <div class="wrap grid items-start gap-x-14 gap-y-10 py-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] lg:py-24 print:block print:py-4">
         <div>
-          <h1 class="text-5xl font-bold tracking-tight text-white sm:text-6xl">Application Engineer</h1>
-          <p class="mt-5 text-xl font-semibold text-blue-400 sm:text-2xl">AI/LLM × Data Infrastructure</p>
-          <p class="mt-6 max-w-xl text-lg">大規模データを活用し、AI Agent・RAGを本番プロダクトに組み込むアプリケーションエンジニア</p>
-          <a href="#projects" class="mt-10 inline-flex items-center gap-3 rounded-lg bg-blue-600 px-6 py-3.5 font-semibold text-white transition-colors hover:bg-blue-500">
-            プロジェクトを見る
-            <i class="fa-solid fa-arrow-down text-sm" aria-hidden="true"></i>
-          </a>
+          <p class="mb-2 font-bold text-slate-600">実績1　AI Agent + RAG</p>
+          <h2>Creator Matching &amp; Recommendation Agent</h2>
+          <p class="ink mt-3 text-2xl leading-snug">人選を、担当者の勘だけに頼らない</p>
+          <p class="mt-4 mb-6">文章で届く依頼から条件を読み取り、施策に合うクリエイターを根拠つきで推薦するAgentです。</p>
+          <table class="form stack rows">
+            <tr><th scope="row" class="label">対応する要件</th><td class="font-bold text-slate-900">AI&nbsp;Agentの設計・実装、自動マッチング、データ基盤</td></tr>
+            <tr><th scope="row" class="label">課題</th><td>クリエイター選定が担当者の知識に依存し、候補の幅と選定理由の説明に限界がある。</td></tr>
+            <tr><th scope="row" class="label">設計</th><td>数値の条件はSQLで確実に絞り込み、投稿の雰囲気や過去の施策はRAGで補う。</td></tr>
+            <tr><th scope="row" class="label">本番への配慮</th><td>ツールの呼び出しを記録し、あとから追えるようにする。該当がなければ推測せず、条件の見直しを促す。</td></tr>
+            <tr><th scope="row" class="label">技術</th><td>Python、Google&nbsp;ADK、Tool&nbsp;use、RAG、BigQuery</td></tr>
+          </table>
         </div>
-
-        <div class="rounded-xl border border-slate-700 bg-slate-950/60 p-5 text-sm sm:p-6">
-          <p class="flex items-center gap-2 border-b border-slate-800 pb-4 font-semibold text-white">
-            <i class="fa-solid fa-robot text-blue-400" aria-hidden="true"></i>
-            Agentの処理の流れ（例）
-          </p>
-          <ol class="mt-5 space-y-5">
-            <li class="flex gap-4">
-              <i class="fa-solid fa-user mt-1 w-4 text-center text-slate-500" aria-hidden="true"></i>
-              <div><p class="font-semibold text-slate-100">依頼を受け取る</p><p class="mt-0.5 text-slate-400">「コスメに強いクリエイターを探して」</p></div>
-            </li>
-            <li class="flex gap-4">
-              <i class="fa-solid fa-wrench mt-1 w-4 text-center text-blue-400" aria-hidden="true"></i>
-              <div><p class="font-mono text-slate-100">search_creators</p><p class="mt-0.5 text-slate-400">データ基盤から条件に合う候補を取得</p></div>
-            </li>
-            <li class="flex gap-4">
-              <i class="fa-solid fa-book-open mt-1 w-4 text-center text-blue-400" aria-hidden="true"></i>
-              <div><p class="font-mono text-slate-100">retrieve_context</p><p class="mt-0.5 text-slate-400">投稿傾向や過去施策をRAGで参照</p></div>
-            </li>
-            <li class="flex gap-4">
-              <i class="fa-solid fa-check mt-1 w-4 text-center text-emerald-400" aria-hidden="true"></i>
-              <div><p class="font-semibold text-slate-100">根拠つきで推薦する</p><p class="mt-0.5 text-slate-400">候補と選定理由をセットで返す</p></div>
-            </li>
-          </ol>
+        <div class="print:hidden">
+          <h3>依頼が推薦に変わるまで</h3>
+          <div class="mt-4 mb-4 flex flex-wrap gap-2" id="requests" role="group" aria-label="依頼の例"></div>
+          <table class="form stack rows" aria-live="polite">
+            <tr><th scope="row" class="label">依頼</th><td id="request" class="font-bold text-slate-900"></td></tr>
+            <tr><th scope="row" class="label">条件</th><td><p class="ink aside">文章を読むのはLLMに</p><p id="conditions"></p></td></tr>
+            <tr><th scope="row" class="label">検索</th><td><p class="ink aside">数字で絞るのはSQLに</p><pre id="query" class="font-mono text-[15px] leading-relaxed whitespace-pre-wrap"></pre></td></tr>
+            <tr><th scope="row" class="label">推薦</th><td><p class="ink aside" id="result-note"></p><div id="result" class="lg:min-h-44"></div></td></tr>
+          </table>
+          <p class="mt-3 text-sm">架空の20名のデータで、このページがその場で計算しています。見本では、文章の読み取りもLLMの代わりに決まったルールで行います。ERは、投稿への反応の割合です。</p>
+          <button type="button" class="pill mt-5 bg-ink text-white hover:bg-blue-800" data-open><i class="fa-solid fa-robot" aria-hidden="true"></i>自分の言葉で相談する</button>
         </div>
       </div>
     </section>
 
-    <section id="about" class="py-20 lg:py-28">
-      <div class="wrap grid gap-8 lg:grid-cols-[1fr_2fr]">
-        <h2 class="section-title">About</h2>
-        <div class="max-w-2xl space-y-6 text-lg">
-          <p>AI/LLMとデータ基盤の両方を扱うアプリケーションエンジニアです。課題のヒアリングや仕様提案から、設計、実装、リリースまでを<strong class="font-semibold text-slate-900">一気通貫</strong>で担当します。</p>
-          <p>LLM APIを使った機能開発や、Tool useを軸にした<strong class="font-semibold text-slate-900">AI Agentの実装経験</strong>があります。モデルの性能だけに頼らず、必要なデータを正しく渡せるかが品質を左右すると考え、<strong class="font-semibold text-slate-900">データ基盤との接続</strong>を重視しています。</p>
-          <p>関心のある領域は<strong class="font-semibold text-slate-900">クリエイターエコノミー</strong>です。クリエイターと企業、ファンの間にあるデータを活かし、より良い出会いと意思決定を支えるプロダクトをつくりたいと考えています。</p>
+    <section id="work-2" class="fade bg-slate-100 print:bg-white">
+      <div class="wrap grid items-start gap-x-14 gap-y-10 py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr] lg:py-24 print:block print:py-4">
+        <div>
+          <p class="mb-2 font-bold text-slate-600">実績2　RAG + 評価</p>
+          <h2>Evaluated RAG System</h2>
+          <p class="ink mt-3 text-2xl leading-snug">感覚ではなく、点数で良くしていく</p>
+          <p class="mt-4 mb-6">検索と生成を分けて評価し、変更のたびに品質を比べられるRAGシステムです。</p>
+          <table class="form stack rows">
+            <tr><th scope="row" class="label">対応する要件</th><td class="font-bold text-slate-900">AI/LLMプロダクトの評価設計、RAGの開発</td></tr>
+            <tr><th scope="row" class="label">課題</th><td>RAGの改善が感覚に頼りがちで、変更による良し悪しを判断しにくい。</td></tr>
+            <tr><th scope="row" class="label">設計</th><td>評価用のデータを固定し、文書の分割、検索方式、プロンプトの変更を同じ条件で比べる。</td></tr>
+            <tr><th scope="row" class="label">見る指標</th><td>検索はRecall@kとMRR。生成はFaithfulness（根拠に忠実か）とAnswer&nbsp;Relevancy（質問に答えているか）。運用は速度と費用。</td></tr>
+            <tr><th scope="row" class="label">技術</th><td>Python、LLM&nbsp;API、Vector&nbsp;Search、Evals、CI/CD</td></tr>
+          </table>
+        </div>
+        <div class="lg:col-start-1 lg:row-span-2 lg:row-start-1 print:my-6">
+          <h3>同じ12問で、3つの検索方法を採点</h3>
+          <p class="ink mt-2 mb-4 text-xl">変えるのは、一度に1つだけ</p>
+          <table class="form exam">
+            <thead><tr><th scope="col">質問</th><th scope="col">基準</th><th scope="col">細かく分割</th><th scope="col">見出しも検索</th></tr></thead>
+            <tbody id="exam"></tbody>
+            <tfoot id="scores"></tfoot>
+          </table>
+          <p class="mt-3 text-sm">○は正しい文書が1番目、△は2〜3番目、×はそれより下か、見つからなかったもの。架空の運用ガイド12件を使い、このページが計算した結果です。</p>
+        </div>
+        <div>
+          <h3>採点からわかること</h3>
+          <p class="ink mt-2 text-2xl leading-snug" id="finding"></p>
+          <p class="mt-3">細かく分割すると索引は約4倍に増えるのに、上位3件の的中は変わりませんでした。この12問では、見出しを足すほうが安く効きました。</p>
+          <p class="mt-3">残る1問は「悪いコメント」と「批判」の言い換えです。言葉の一致では見つけられないので、次は意味で探す検索を足して、同じ12問で測ります。</p>
         </div>
       </div>
     </section>
 
-    <section id="skills" class="border-y border-slate-200 bg-slate-50 py-20 lg:py-28">
-      <div class="wrap">
-        <h2 class="section-title">Skills</h2>
-        <div class="mt-12 grid gap-12 md:grid-cols-3 md:gap-8 lg:gap-12">
-          <div>
-            <h3 class="flex items-center gap-3 text-xl font-bold text-slate-900"><i class="fa-solid fa-brain text-blue-600" aria-hidden="true"></i>AI/LLM</h3>
-            <ul class="mt-5 divide-y divide-slate-200 border-t border-slate-300">
-              <li class="py-3">LLM API</li>
-              <li class="py-3">AI Agent（Tool use）</li>
-              <li class="py-3">Google ADK</li>
-              <li class="py-3">RAG</li>
-              <li class="py-3">Evals</li>
-            </ul>
+    <section id="approach" class="fade">
+      <div class="wrap py-16 lg:py-24 print:py-4">
+        <h2>進め方</h2>
+        <div class="mt-9 grid gap-x-12 gap-y-12 lg:grid-cols-3 lg:gap-y-0 print:mt-4 print:grid-cols-3 print:gap-x-6">
+          <div class="border-t-2 border-slate-700 pt-5 lg:row-span-4 lg:grid lg:grid-rows-subgrid">
+            <h3>課題から設計する</h3>
+            <p class="ink mt-2 mb-3 text-2xl leading-snug">最初に、誰を助けるかを決める</p>
+            <p>LLMを使うことを前提にしません。ルールやSQLで解ける部分は、シンプルな方法を選びます。</p>
+            <p class="mt-4 border-t border-slate-300 pt-4 text-[15px]"><b class="block">このページでは</b>採用担当の方がまず知りたいのは、要件に合うかどうか。だから答えを最初の画面に置きました。</p>
           </div>
-          <div>
-            <h3 class="flex items-center gap-3 text-xl font-bold text-slate-900"><i class="fa-solid fa-database text-blue-600" aria-hidden="true"></i>Data &amp; Backend</h3>
-            <ul class="mt-5 divide-y divide-slate-200 border-t border-slate-300">
-              <li class="py-3">Python</li>
-              <li class="py-3">SQL</li>
-              <li class="py-3">データパイプライン</li>
-              <li class="py-3">BigQuery</li>
-              <li class="py-3">GCP</li>
-            </ul>
+          <div class="border-t-2 border-slate-700 pt-5 lg:row-span-4 lg:grid lg:grid-rows-subgrid">
+            <h3>評価とトレードオフ</h3>
+            <p class="ink mt-2 mb-3 text-2xl leading-snug">何を優先したか、言えるように</p>
+            <p>精度、速度、費用のすべてを同時に最大化することはできません。先に指標を決め、理由を説明できる形で選びます。</p>
+            <p class="mt-4 border-t border-slate-300 pt-4 text-[15px]"><b class="block">このページでは</b>Agentの見本を、決まった相談文で採点しています。いまの結果は<span id="graded"></span>です。</p>
           </div>
-          <div>
-            <h3 class="flex items-center gap-3 text-xl font-bold text-slate-900"><i class="fa-solid fa-code-branch text-blue-600" aria-hidden="true"></i>Engineering</h3>
-            <ul class="mt-5 divide-y divide-slate-200 border-t border-slate-300">
-              <li class="py-3">仕様提案からリリースまでの一気通貫経験</li>
-              <li class="py-3">GitHub</li>
-              <li class="py-3">CI/CD</li>
-              <li class="py-3">要件整理</li>
-            </ul>
+          <div class="border-t-2 border-slate-700 pt-5 lg:row-span-4 lg:grid lg:grid-rows-subgrid">
+            <h3>本番を意識する</h3>
+            <p class="ink mt-2 mb-3 text-2xl leading-snug">AIは間違える、を前提に作る</p>
+            <p>タイムアウトや誤回答は起きるものとして、フォールバック、ログ、監視、権限を設計に含めます。</p>
+            <p class="mt-4 border-t border-slate-300 pt-4 text-[15px]"><b class="block">このページでは</b>Agentの見本は、AIにつながらないとき、決まった手順の応答に切り替わります。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="projects" class="py-20 lg:py-28">
-      <div class="wrap">
-        <h2 class="section-title">Projects</h2>
-        <div class="mt-12 grid gap-8 lg:grid-cols-2">
-
-          <article class="flex flex-col rounded-xl border border-slate-200 p-6 sm:p-8">
-            <p class="font-semibold text-blue-700">AI Agent + RAG</p>
-            <h3 class="mt-2 text-2xl font-bold text-slate-900">Creator Matching &amp; Recommendation Agent</h3>
-            <p class="mt-4">自然文の依頼から条件を読み取り、施策に合うクリエイターを根拠つきで推薦するAgentです。</p>
-            <div class="mt-6 flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-50 p-3">
-              <span class="step">依頼</span><i class="fa-solid fa-arrow-right arrow" aria-hidden="true"></i>
-              <span class="step">条件抽出</span><i class="fa-solid fa-arrow-right arrow" aria-hidden="true"></i>
-              <span class="step">候補検索</span><i class="fa-solid fa-arrow-right arrow" aria-hidden="true"></i>
-              <span class="step">RAG</span><i class="fa-solid fa-arrow-right arrow" aria-hidden="true"></i>
-              <span class="step">推薦</span>
-            </div>
-            <dl class="mt-6 space-y-4">
-              <div><dt class="font-semibold text-slate-900">課題</dt><dd class="mt-1">クリエイター選定が担当者の知識に依存し、候補の幅と選定理由の説明に限界がある。</dd></div>
-              <div><dt class="font-semibold text-slate-900">設計</dt><dd class="mt-1">数値条件はSQLで確実に絞り込み、投稿の雰囲気や過去施策はRAGで補う。</dd></div>
-              <div><dt class="font-semibold text-slate-900">本番への配慮</dt><dd class="mt-1">ツール呼び出しを記録して追跡できるようにし、該当がない場合は推測せず条件の見直しを促す。</dd></div>
-            </dl>
-            <div class="mt-8 flex flex-wrap gap-2 lg:mt-auto lg:pt-8">
-              <span class="tag">Python</span><span class="tag">Google ADK</span><span class="tag">Tool use</span><span class="tag">RAG</span><span class="tag">BigQuery</span>
-            </div>
-            <button type="button" data-open-chat class="mt-6 inline-flex cursor-pointer items-center gap-2 self-start font-semibold text-blue-700 hover:text-blue-900">
-              <i class="fa-solid fa-robot" aria-hidden="true"></i>デモを試す
-            </button>
-          </article>
-
-          <article class="flex flex-col rounded-xl border border-slate-200 p-6 sm:p-8">
-            <p class="font-semibold text-blue-700">RAG + Evals</p>
-            <h3 class="mt-2 text-2xl font-bold text-slate-900">Evaluated RAG System</h3>
-            <p class="mt-4">検索と生成を分けて評価し、変更のたびに品質を比較できるRAGシステムです。</p>
-            <table class="mt-6 w-full text-left text-sm sm:text-base">
-              <caption class="mb-2 text-left font-semibold text-slate-900">評価指標</caption>
-              <thead class="sr-only"><tr><th scope="col">指標</th><th scope="col">確認すること</th></tr></thead>
-              <tbody class="divide-y divide-slate-200 border-y border-slate-200">
-                <tr><th scope="row" class="py-2.5 pr-4 font-medium text-slate-900">Recall@k</th><td class="py-2.5">必要な文書を取得できたか</td></tr>
-                <tr><th scope="row" class="py-2.5 pr-4 font-medium text-slate-900">MRR</th><td class="py-2.5">正解の文書が上位にあるか</td></tr>
-                <tr><th scope="row" class="py-2.5 pr-4 font-medium text-slate-900">Faithfulness</th><td class="py-2.5">回答が根拠に忠実か</td></tr>
-                <tr><th scope="row" class="py-2.5 pr-4 font-medium text-slate-900">Answer Relevancy</th><td class="py-2.5">質問に答えているか</td></tr>
-                <tr><th scope="row" class="py-2.5 pr-4 font-medium text-slate-900">Latency / Cost</th><td class="py-2.5">運用に耐える速度と費用か</td></tr>
-              </tbody>
-            </table>
-            <dl class="mt-6 space-y-4">
-              <div><dt class="font-semibold text-slate-900">課題</dt><dd class="mt-1">RAGの改善が感覚に頼りがちで、変更による良し悪しを判断しにくい。</dd></div>
-              <div><dt class="font-semibold text-slate-900">設計</dt><dd class="mt-1">評価用データセットを固定し、チャンク分割や検索方式、プロンプトの変更を同じ条件で比較する。</dd></div>
-            </dl>
-            <div class="mt-8 flex flex-wrap gap-2 lg:mt-auto lg:pt-8">
-              <span class="tag">Python</span><span class="tag">LLM API</span><span class="tag">Vector Search</span><span class="tag">Evals</span><span class="tag">CI/CD</span>
-            </div>
-          </article>
-
+    <section id="about" class="bg-ink text-white print:bg-white print:text-slate-700">
+      <div class="wrap grid gap-x-14 gap-y-10 py-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] lg:py-24 print:block print:py-4">
+        <div>
+          <h2 class="text-white print:text-slate-900">自己紹介</h2>
+          <p class="mt-6 font-pen text-[clamp(1.9rem,1.3rem+2vw,2.75rem)] leading-normal font-semibold text-balance">クリエイターと企業の出会いを、データで良くしたい。</p>
         </div>
-      </div>
-    </section>
-
-    <section id="approach" class="border-t border-slate-200 bg-slate-50 py-20 lg:py-28">
-      <div class="wrap grid gap-10 lg:grid-cols-[1fr_2fr]">
-        <h2 class="section-title">Approach</h2>
-        <div class="divide-y divide-slate-200">
-          <div class="flex gap-5 pb-8 sm:gap-6">
-            <i class="fa-solid fa-compass-drafting mt-1 w-8 shrink-0 text-center text-2xl text-blue-600" aria-hidden="true"></i>
-            <div><h3 class="text-xl font-bold text-slate-900">課題から設計する</h3><p class="mt-2 max-w-xl">LLMを使うことを前提にせず、誰のどの判断を助けるのかから考えます。ルールやSQLで解ける部分は、シンプルな方法を選びます。</p></div>
-          </div>
-          <div class="flex gap-5 py-8 sm:gap-6">
-            <i class="fa-solid fa-scale-balanced mt-1 w-8 shrink-0 text-center text-2xl text-blue-600" aria-hidden="true"></i>
-            <div><h3 class="text-xl font-bold text-slate-900">評価とトレードオフ</h3><p class="mt-2 max-w-xl">精度、速度、コストのすべてを同時に最大化することはできません。先に指標を決め、何を優先したのかを説明できる形で選択します。</p></div>
-          </div>
-          <div class="flex gap-5 pt-8 sm:gap-6">
-            <i class="fa-solid fa-shield-halved mt-1 w-8 shrink-0 text-center text-2xl text-blue-600" aria-hidden="true"></i>
-            <div><h3 class="text-xl font-bold text-slate-900">本番を意識する</h3><p class="mt-2 max-w-xl">タイムアウトや誤回答は起きるものとして、フォールバック、ログ、監視、権限を設計に含めます。リリース後に改善を続けられる状態を目指します。</p></div>
-          </div>
+        <div class="space-y-5">
+          <p>AI/LLMとデータ基盤の両方を扱うアプリケーションエンジニアです。仕様提案から設計、実装、リリースまでを、一気通貫で担当します。</p>
+          <p>LLM&nbsp;APIを使った機能開発や、Tool&nbsp;useを軸にしたAI&nbsp;Agentの実装経験があります。モデルの性能だけに頼らず、必要なデータを正しく渡せるかが品質を左右すると考え、データ基盤との接続を重視しています。</p>
+          <p>関心のある領域はクリエイターエコノミーです。クリエイターと企業、ファンの間にあるデータを活かし、より良い出会いと意思決定を支えるプロダクトをつくりたいと考えています。</p>
         </div>
+        <dl class="grid gap-x-14 gap-y-7 border-t border-white/50 pt-8 sm:grid-cols-3 lg:col-span-2 print:mt-4">
+          <div><dt class="text-lg font-bold">AI/LLM</dt><dd class="mt-1">LLM&nbsp;API、AI&nbsp;Agent（Tool&nbsp;use）、Google&nbsp;ADK、RAG、Evals</dd></div>
+          <div><dt class="text-lg font-bold">Data &amp; Backend</dt><dd class="mt-1">Python、SQL、データパイプライン、BigQuery、GCP</dd></div>
+          <div><dt class="text-lg font-bold">Engineering</dt><dd class="mt-1">一気通貫の開発経験、要件整理、GitHub、CI/CD</dd></div>
+        </dl>
       </div>
     </section>
   </main>
 
-  <footer class="bg-slate-900 pt-10 pb-28 text-slate-400 sm:pb-10">
-    <div class="wrap">
-      <p class="font-semibold text-white">Application Engineer</p>
-      <p class="mt-1 text-sm">AI/LLM × Data Infrastructure</p>
-      <p class="mt-6 text-sm">&copy; <span id="year">2026</span> Portfolio</p>
+  <footer class="bg-slate-900 text-slate-300 print:hidden">
+    <div class="wrap flex flex-wrap items-center gap-x-8 gap-y-1 pt-7 pb-20 text-sm lg:pb-7">
+      <p>Application Engineer / AI/LLM × Data Infrastructure</p>
+      <p>このサイトは、AIに指示を出して作りました。</p>
+      <a href="#top" class="flex min-h-11 items-center text-white underline underline-offset-4">回答書に戻る</a>
     </div>
   </footer>
 
-  <div id="chat" role="dialog" aria-labelledby="chat-title" hidden
-    class="fixed inset-x-4 bottom-24 z-50 flex h-[min(36rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-xl border border-slate-300 bg-white shadow-2xl sm:left-auto sm:right-6 sm:w-96">
-    <div class="flex items-center gap-3 bg-slate-900 py-2 pr-2 pl-4 text-white">
-      <i class="fa-solid fa-robot text-blue-400" aria-hidden="true"></i>
-      <h2 id="chat-title" class="flex-1 text-sm font-semibold sm:text-base">Creator Matching Agent</h2>
-      <button id="chat-close" type="button" class="size-11 cursor-pointer rounded-lg hover:bg-slate-800" aria-label="チャットを閉じる">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-    </div>
-    <div id="chat-log" role="log" aria-live="polite" tabindex="0" class="flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-slate-50 p-4 text-sm"></div>
-    <div id="chat-suggestions" class="flex gap-2 overflow-x-auto sm:flex-wrap border-t border-slate-200 px-3 pt-3"></div>
-    <form id="chat-form" class="flex gap-2 p-3">
-      <input id="chat-input" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="メッセージ" placeholder="例：コスメのPRに合う人は？"
-        class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 sm:text-sm">
-      <button id="chat-send" type="submit" aria-label="送信" class="size-11 shrink-0 cursor-pointer rounded-lg bg-blue-600 text-white transition-colors hover:bg-blue-700 disabled:cursor-default disabled:bg-slate-400">
-        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-      </button>
-    </form>
-  </div>
-
-  <button id="chat-toggle" type="button" aria-label="Creator Matching Agentを開く" aria-expanded="false" aria-controls="chat"
-    class="fixed right-4 bottom-5 z-50 size-14 cursor-pointer rounded-full bg-blue-600 text-xl text-white shadow-lg ring-2 ring-white transition-colors hover:bg-blue-700 sm:right-6">
-    <i class="fa-solid fa-robot" aria-hidden="true"></i>
+  <button type="button" id="toggle" class="fixed right-3.5 bottom-4 z-50 flex size-14 items-center justify-center rounded-full bg-ink text-white shadow-lg ring-2 ring-white hover:bg-blue-800 print:hidden" data-open aria-label="Agentに相談する" title="Agentに相談する" aria-expanded="false" aria-controls="chat">
+    <i class="fa-solid fa-robot text-xl" aria-hidden="true"></i>
   </button>
 
+  <section id="chat" class="fixed inset-x-3 bottom-3 z-50 flex h-[min(38rem,calc(100dvh-5rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-400 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[25rem] print:hidden" aria-labelledby="chat-title" hidden>
+    <div class="flex items-center gap-3 bg-slate-900 py-1.5 pr-1.5 pl-4 text-white">
+      <i class="fa-solid fa-robot" aria-hidden="true"></i>
+      <h2 id="chat-title" class="mr-auto text-base text-white lg:text-base">Creator Matching Agent</h2>
+      <button type="button" id="close" class="size-11 text-lg focus-visible:-outline-offset-3" aria-label="チャットを閉じる"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="border-b border-slate-300 bg-slate-100 px-4 py-2 text-[13px] leading-relaxed">
+      <p id="mode"></p>
+      <label id="live-row" class="flex min-h-11 items-center gap-2.5 text-sm font-bold" hidden><input type="checkbox" id="live" class="size-5 accent-ink">本物のClaudeに答えさせる</label>
+    </div>
+    <div id="log" class="flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4 text-[15px] leading-relaxed" role="log" tabindex="0" aria-label="Agentとの会話"></div>
+    <div id="chips" class="flex gap-2 overflow-x-auto px-4 py-2"></div>
+    <form id="ask" class="flex gap-2 border-t border-slate-300 p-3">
+      <label for="question" class="sr-only">Agentへの相談</label>
+      <input id="question" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="例：コスメで20万人以上" class="min-h-11 min-w-0 flex-1 rounded-full border border-slate-400 px-4 text-base text-slate-900 placeholder:text-slate-500">
+      <button id="send" class="min-h-11 rounded-full bg-ink px-5 font-bold text-white hover:bg-blue-800">送る</button>
+    </form>
+  </section>
+
   <script>
+  {
     const $ = (id) => document.getElementById(id);
+    const el = (tag, className = "", text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-    $("year").textContent = new Date().getFullYear();
+    /* 青いペン */
 
-    const setMenu = (open) => {
-      $("menu").hidden = !open;
-      $("menu-btn").setAttribute("aria-expanded", open);
+    const toPath = (points) => points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+    const ring = (w, h, seed, gapX = 8, gapY = 2) => toPath(Array.from({ length: 48 }, (_, i) => {
+      const t = i / 47, angle = t * 6.9 - 2.2, r = 0.98 + 0.03 * Math.sin(angle * 2 + seed) + 0.06 * t;
+      return [w / 2 + Math.cos(angle) * (w / 2 + gapX) * r, h / 2 + Math.sin(angle) * (h / 2 + gapY) * r];
+    }));
+    const underline = (w, h, seed) => toPath(Array.from({ length: 16 }, (_, i) => [(i / 15) * (w + 8) - 4, h + Math.sin(i * 0.32 + seed) * 1.3 - i * 0.1]));
+    const SIGNS = {
+      "○": (seed) => ring(20, 20, seed, -1, -1),
+      "△": () => "M10.500 2L19 18L1.500 17.500L11 1.500",
+      "×": () => "M3 3.500L17 17.500M17.500 2.500L2.500 17"
     };
-    $("menu-btn").addEventListener("click", () => setMenu($("menu").hidden));
-    $("menu").addEventListener("click", (e) => e.target.closest("a") && setMenu(false));
 
-    // デモ用の架空データ
+    const pen = (d, w, h) => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), line = document.createElementNS(svg.namespaceURI, "path");
+      Object.entries({ viewBox: `0 0 ${w} ${h}`, class: "stroke", "aria-hidden": "true" }).forEach(([key, value]) => svg.setAttribute(key, value));
+      line.setAttribute("d", d);
+      line.setAttribute("pathLength", 1);
+      svg.append(line);
+      return svg;
+    };
+
+    const setOnly = (on) => {
+      document.body.classList.toggle("only", on);
+      $("only").textContent = on ? "黒い文字を戻す" : "青い文字だけ残す";
+      $("brand").hidden = on;
+      $("restore").hidden = !on;
+    };
+    $("only").addEventListener("click", () => setOnly(!document.body.classList.contains("only")));
+    $("restore").addEventListener("click", () => setOnly(false));
+
+    /* クリエイターの検索。名簿は架空 */
+
+    const CREATORS = [
+      ["c01", "ミナの成分ノート", "美容・コスメ", "Instagram", 124000, 5.2, "成分解説の投稿が多く、スキンケア商品と相性が良い"],
+      ["c02", "コスメ研究室ゆい", "美容・コスメ", "YouTube", 281000, 4.1, "比較レビューが中心で、購入を検討している層に届きやすい"],
+      ["c03", "ハルの3分メイク", "美容・コスメ", "TikTok", 96000, 7.8, "短尺のメイク動画で、若い世代の反応が高い"],
+      ["c04", "メンズ美容のリク", "美容・コスメ", "YouTube", 52000, 6.3, "男性向けスキンケアを、初心者にもわかりやすく紹介する"],
+      ["c05", "プチプラ発掘隊", "美容・コスメ", "TikTok", 430000, 3.6, "低価格コスメの新作紹介で、拡散力が高い"],
+      ["c06", "レンのゲーム実況", "ゲーム", "YouTube", 357000, 4.6, "長尺の実況が中心で、新作の魅力を深く伝えやすい"],
+      ["c07", "切り抜きナオ", "ゲーム", "TikTok", 142000, 8.3, "名場面の切り抜きが得意で、認知を広げたい施策に向く"],
+      ["c08", "インディーゲーム便り", "ゲーム", "YouTube", 68000, 6.9, "インディー作品のファンが多く、視聴者の熱量が高い"],
+      ["c09", "ゆるゲーマーこはる", "ゲーム", "Instagram", 39000, 5.8, "癒やし系ゲームの紹介で、女性ファンが多い"],
+      ["c10", "対戦ラボKAI", "ゲーム", "YouTube", 612000, 3.2, "対戦ゲームの攻略解説で規模が大きく、大型施策に向く"],
+      ["c11", "10分ごはんのサキ", "料理・グルメ", "Instagram", 189000, 5.7, "時短レシピの保存数が多く、食品のPRと相性が良い"],
+      ["c12", "週末キッチン", "料理・グルメ", "YouTube", 113000, 4.4, "調理の工程を丁寧に見せるため、調理器具にも向く"],
+      ["c13", "ケイの食べ歩き帖", "料理・グルメ", "TikTok", 75000, 7.1, "店舗紹介が中心で、来店を増やす施策に使いやすい"],
+      ["c14", "ひとり分の自炊", "料理・グルメ", "YouTube", 244000, 4.9, "低予算の自炊企画が人気で、新生活の商材に合う"],
+      ["c15", "おやつ工房めい", "料理・グルメ", "Instagram", 28000, 8.1, "お菓子作りの投稿にコメントが多く、ファンとの距離が近い"],
+      ["c16", "おうちトレ部", "フィットネス", "YouTube", 220000, 5.0, "自宅トレーニングを続けて見る視聴者が多い"],
+      ["c17", "あおいヨガ日和", "フィットネス", "Instagram", 87000, 6.4, "ヨガと生活習慣の発信で、ウェアと相性が良い"],
+      ["c18", "30秒筋トレのタク", "フィットネス", "TikTok", 165000, 7.4, "参加型の企画が得意で、キャンペーンに向く"],
+      ["c19", "ランニング手帖", "フィットネス", "YouTube", 46000, 5.5, "シューズやウェアの長期レビューに信頼がある"],
+      ["c20", "栄養士ゆきの体づくり", "フィットネス", "YouTube", 508000, 3.9, "食事と運動を合わせて解説し、健康食品とも相性が良い"]
+    ].map(([id, name, genre, platform, followers, er, strength]) => ({ id, name, genre, platform, followers, er, strength }));
+
     const GENRES = [
-      {
-        name: "美容・コスメ",
-        pattern: /美容|コスメ|メイク|スキンケア|化粧/,
-        creators: [
-          { name: "Mina Beauty Lab", platform: "Instagram", followers: "12.4万", er: 5.2, reason: "成分解説の投稿が多く、スキンケア商品と相性が良い" },
-          { name: "コスメ研究室ゆい", platform: "YouTube", followers: "28.1万", er: 4.1, reason: "比較レビューが中心で、購入検討層に届きやすい" },
-          { name: "haru.makeup", platform: "TikTok", followers: "9.6万", er: 7.8, reason: "短尺のメイク動画で若年層の反応が高い" }
-        ]
-      },
-      {
-        name: "ゲーム",
-        pattern: /ゲーム|ゲーマー|実況|eスポーツ|esports/i,
-        creators: [
-          { name: "レンのゲーム実況", platform: "YouTube", followers: "35.7万", er: 4.6, reason: "長尺の実況が中心で、新作の魅力を深く伝えやすい" },
-          { name: "PixelNao", platform: "TikTok", followers: "14.2万", er: 8.3, reason: "名場面の切り抜きが得意で、認知拡大に向く" },
-          { name: "Indie Game Note", platform: "YouTube", followers: "6.8万", er: 6.9, reason: "インディー作品のファンが多く、視聴者の熱量が高い" }
-        ]
-      },
-      {
-        name: "料理・グルメ",
-        pattern: /料理|グルメ|レシピ|食品|カフェ/,
-        creators: [
-          { name: "10分ごはんのサキ", platform: "Instagram", followers: "18.9万", er: 5.7, reason: "時短レシピの保存数が多く、食品のPRと相性が良い" },
-          { name: "週末キッチン", platform: "YouTube", followers: "11.3万", er: 4.4, reason: "調理工程を丁寧に見せるため、調理器具にも向く" },
-          { name: "tabe.log.kei", platform: "TikTok", followers: "7.5万", er: 7.1, reason: "店舗紹介が中心で、来店促進の施策に使いやすい" }
-        ]
-      },
-      {
-        name: "フィットネス",
-        pattern: /フィットネス|筋トレ|ヨガ|ダイエット|トレーニング/,
-        creators: [
-          { name: "おうちトレ部", platform: "YouTube", followers: "22.0万", er: 5.0, reason: "自宅トレーニングの継続視聴者が多い" },
-          { name: "aoi.yoga", platform: "Instagram", followers: "8.7万", er: 6.4, reason: "ヨガと生活習慣の発信で、ウェア商材と相性が良い" },
-          { name: "30秒筋トレTaku", platform: "TikTok", followers: "16.5万", er: 7.4, reason: "参加型の企画が得意で、キャンペーンに向く" }
-        ]
-      }
+      { name: "美容・コスメ", pattern: /美容|コスメ|メイク|スキンケア|化粧/ },
+      { name: "ゲーム", pattern: /ゲーム|ゲーマー|実況|eスポーツ|esports/i },
+      { name: "料理・グルメ", pattern: /料理|グルメ|レシピ|食品|カフェ|自炊/ },
+      { name: "フィットネス", pattern: /フィットネス|筋トレ|ヨガ|ダイエット|トレーニング|ランニング/ }
     ];
-
     const PLATFORMS = [
       { name: "YouTube", pattern: /youtube|ユーチューブ/i },
       { name: "Instagram", pattern: /instagram|インスタ/i },
       { name: "TikTok", pattern: /tiktok|ティックトック/i }
     ];
+    const UNITS = { 万: 10000, 千: 1000, k: 1000 };
+    const BOUNDS = {
+      以上: { side: "min", sign: ">=", test: (a, b) => a >= b },
+      超: { side: "min", sign: ">", test: (a, b) => a > b },
+      以下: { side: "max", sign: "<=", test: (a, b) => a <= b },
+      まで: { side: "max", sign: "<=", test: (a, b) => a <= b },
+      未満: { side: "max", sign: "<", test: (a, b) => a < b }
+    };
+    const ORDERS = {
+      er: { label: "ERの高い順", sql: "er DESC", compare: (a, b) => b.er - a.er },
+      large: { label: "フォロワーの多い順", sql: "followers DESC", compare: (a, b) => b.followers - a.followers },
+      small: { label: "フォロワーの少ない順", sql: "followers ASC", compare: (a, b) => a.followers - b.followers }
+    };
 
-    const PROFILE = [
-      { pattern: /評価|evals?|指標|精度/i, text: "Evaluated RAG Systemでは、検索をRecall@kとMRR、生成をFaithfulnessとAnswer Relevancyで分けて評価します。さらに速度とコストも見て、変更の採否を判断する設計です。" },
-      { pattern: /rag|検索拡張/i, text: "RAGは2つのプロジェクトで扱っています。推薦Agentでは投稿傾向や過去施策の参照に、Evaluated RAG Systemでは評価と改善のサイクルづくりに使っています。" },
-      { pattern: /agent|エージェント|adk|tool/i, text: "Tool useを軸にAI Agentを実装しています。数値条件はSQL、文脈の理解はRAGと役割を分け、ツール呼び出しを追跡できる設計を重視しています。" },
-      { pattern: /スキル|技術|言語|python|sql|bigquery|gcp|データ/i, text: "主なスキルは次の3領域です。\n・AI/LLM：LLM API、AI Agent、Google ADK、RAG、Evals\n・Data & Backend：Python、SQL、BigQuery、GCP\n・Engineering：GitHub、CI/CD、要件整理" },
-      { pattern: /プロジェクト|実績|作品|制作/, text: "代表的なプロジェクトは2つです。\n・Creator Matching & Recommendation Agent（AI Agent + RAG）\n・Evaluated RAG System（評価指標つきのRAG）\n詳しくはProjectsセクションをご覧ください。" },
-      { pattern: /ポートフォリオ|経験|経歴|強み|自己紹介|あなた|プロフィール/, text: "仕様提案からリリースまで一気通貫で担当するアプリケーションエンジニアのポートフォリオです。LLM APIやAI Agentの実装経験があり、データ基盤との接続を重視しています。" }
+    const tidy = (text) => text.normalize("NFKC").replace(/(\d),(?=\d{3})/g, "$1");
+    const formatCount = (n) => (n >= 10000 ? `${Number((n / 10000).toFixed(1))}万` : n.toLocaleString("ja-JP"));
+
+    const nameCondition = (key, names, exclude) => ({
+      names,
+      exclude,
+      label: names.join(" / ") + (exclude ? "以外" : ""),
+      sql: `${key} ${exclude ? "NOT IN" : "IN"} (${names.map((name) => `'${name}'`).join(", ")})`,
+      test: (creator) => names.includes(creator[key]) !== exclude
+    });
+
+    const readNames = (text, key, options) => {
+      const named = options.filter(({ pattern }) => pattern.test(text));
+      const followedBy = (suffix) => named.some(({ pattern }) => new RegExp(`(?:${pattern.source})[^、。]{0,3}(?:${suffix})`, "i").test(text));
+      return named.length ? { ...nameCondition(key, named.map(({ name }) => name), followedBy("以外|除")), adds: followedBy("も(?![っのしう])") } : null;
+    };
+
+    const readRequest = (text) => {
+      const conditions = {}, genre = readNames(text, "genre", GENRES), platform = readNames(text, "platform", PLATFORMS);
+      if (genre) conditions.genre = genre;
+      if (platform) conditions.platform = platform;
+
+      const toCount = (value, unit) => Number(value) * (UNITS[unit?.toLowerCase()] ?? 1);
+      const setFollowers = (count, bound) => {
+        const { side, sign, test } = BOUNDS[bound];
+        conditions[side] = { label: `フォロワー${formatCount(count)}人${bound}`, sql: `followers ${sign} ${count}`, test: ({ followers }) => test(followers, count) };
+      };
+      const range = text.match(/(\d+(?:\.\d+)?)\s*(万|千|k)?\s*人?\s*(?:〜|~|-|から)\s*(\d+(?:\.\d+)?)\s*(万|千|k)/i);
+      if (range) {
+        setFollowers(toCount(range[1], range[2] ?? range[4]), "以上");
+        setFollowers(toCount(range[3], range[4]), "以下");
+      } else {
+        for (const [, value, unit, bound] of text.matchAll(/(\d+(?:\.\d+)?)\s*(万|千|k)?\s*人?\s*(以上|超|以下|まで|未満)/gi)) {
+          if (toCount(value, unit) >= 100) setFollowers(toCount(value, unit), bound);
+        }
+      }
+
+      const rate = text.match(/(\d+(?:\.\d+)?)\s*%\s*(以上|超|以下|まで|未満)?/);
+      if (rate) {
+        const bound = rate[2] ?? "以上";
+        conditions.er = { label: `ER ${rate[1]}%${bound}`, sql: `er ${BOUNDS[bound].sign} ${rate[1]}`, test: ({ er }) => BOUNDS[bound].test(er, Number(rate[1])) };
+      }
+      const order = /(?:多|大き)い(?:順|人|方)/.test(text) ? "large" : /(?:少な|小さ)い(?:順|人|方)/.test(text) ? "small" : null;
+      const limit = Number(text.match(/(?<![\d.万千k])(\d{1,2})(?:人|名)(?!暮らし|以上|超|以下|まで|未満)/i)?.[1]) || null;
+      return { conditions, order, limit, unclear: /\d\s*(?:万|千|k)/i.test(text) && !conditions.min && !conditions.max };
+    };
+
+    // 続きの相談なら前の条件を引き継ぎ、ジャンルが変わったら新しく探す
+    const nextSearch = (last, text, { conditions, order, limit } = readRequest(text)) => {
+      const { genre } = conditions, adds = genre?.adds && last?.conditions.genre && !last.conditions.genre.exclude;
+      const continues = last && (!genre || adds || /じゃあ|だと|の場合|なら/.test(text)), kept = continues ? { ...last.conditions } : {};
+      if (conditions.min || conditions.max) {
+        delete kept.min;
+        delete kept.max;
+      }
+      if (adds) conditions.genre = nameCondition("genre", [...new Set([...last.conditions.genre.names, ...genre.names])], false);
+      return { conditions: { ...kept, ...conditions }, order: order ?? (continues ? last.order : "er"), limit: limit ?? 3, offset: 0 };
+    };
+
+    const findCreators = ({ conditions, order }) => CREATORS.filter((creator) => Object.values(conditions).every(({ test }) => test(creator))).sort(ORDERS[order].compare);
+
+    const suggestRelaxing = ({ conditions, order }) => Object.entries(conditions)
+      .map(([key, { label }]) => [label, findCreators({ conditions: { ...conditions, [key]: { test: () => true } }, order }).length])
+      .filter(([, count]) => count)
+      .map(([label, count]) => `「${label}」を外すと${count}名います。`)
+      .join("") || "条件を減らしてお試しください。";
+
+    const creatorCard = ({ name, platform, followers, er, strength }, reason = strength) => {
+      const card = el("dl", "not-first:mt-2.5");
+      card.append(el("dt", "font-bold", name), el("dd", "text-sm", `${platform}・フォロワー ${formatCount(followers)}人・ER ${er.toFixed(1)}%`), el("dd", "text-sm", reason));
+      return card;
+    };
+
+    /* 実績1の見本 */
+
+    const REQUESTS = {
+      人数で絞る: "コスメ系で、フォロワー20万人以上の人を探して",
+      条件を組み合わせる: "TikTok以外で、料理かフィットネスのER5%以上",
+      該当者がいない: "ゲームで100万人以上の人はいる？"
+    };
+
+    const showRequest = (title) => {
+      const text = REQUESTS[title], search = nextSearch(null, tidy(text)), { conditions, order, limit } = search, found = findCreators(search);
+      $("request").textContent = `「${text}」`;
+      $("conditions").textContent = Object.values(conditions).map(({ label }) => label).join("、");
+      $("query").textContent = `SELECT name, followers, er\nFROM creators\nWHERE ${Object.values(conditions).map(({ sql }) => sql).join("\n  AND ")}\nORDER BY ${ORDERS[order].sql}\nLIMIT ${limit};`;
+      $("result-note").textContent = found.length ? "推薦には必ず理由をつける" : "いないときは、いないと言う";
+      $("result").replaceChildren(...(found.length ? found.slice(0, limit).map((creator) => creatorCard(creator)) : [el("p", "", `条件に合う人はいませんでした。${suggestRelaxing(search)}`)]));
+      document.querySelectorAll("#requests button").forEach((button) => button.setAttribute("aria-pressed", button.textContent === title));
+    };
+
+    Object.keys(REQUESTS).forEach((title) => {
+      const button = el("button", "chip", title);
+      button.type = "button";
+      button.addEventListener("click", () => showRequest(title));
+      $("requests").append(button);
+    });
+    showRequest("人数で絞る");
+
+    /* 実績2の見本。検索方法を同じ質問で採点する */
+
+    const GUIDES = [
+      ["PR表記のルール", "企業から報酬や商品の提供を受けた投稿は、本文の最初に「PR」または「広告」と書きます。ハッシュタグだけの表記は認めていません。"],
+      ["報酬の支払い", "投稿の確認が終わった月の翌月末に、登録した口座へ振り込みます。"],
+      ["下書きの提出", "公開予定日の5営業日前までに提出してください。企業からの修正依頼は2回までです。"],
+      ["動画の二次利用", "企業が広告に転用する場合は、期間と媒体を決めて、追加の料金を支払います。"],
+      ["競合商品の扱い", "公開から1か月は、同じ分野の他社商品を紹介できません。"],
+      ["結果の報告", "公開から2週間後に、再生数、保存数、エンゲージメント率をまとめて送ります。"],
+      ["化粧品の表現", "効果を言い切る書き方や、医薬品のような説明は使えません。"],
+      ["炎上したとき", "批判が集まったら、自分で返信や削除をせず、すぐに担当者へ連絡してください。"],
+      ["商品の返却", "撮影で借りたものは、撮影後7日以内に返送します。食品と化粧品は返す必要がありません。"],
+      ["契約の更新", "終了の1か月前までに申し出がなければ、同じ条件で1年延長します。"],
+      ["音楽の使用", "商用利用の許可がある曲に限ります。流行の音源も例外ではありません。"],
+      ["中止になったとき", "企業の都合で取りやめた場合も、制作が始まっていれば報酬の半額を支払います。"]
+    ];
+    const QUESTIONS = [
+      ["ギャラはいつ振り込まれますか？", 1],
+      ["タグに#PRと付ければ大丈夫ですか？", 0],
+      ["下書きはいつまでに出せばいいですか？", 2],
+      ["動画を広告に使い回したいです", 3],
+      ["ライバルの商品を紹介してもいいですか？", 4],
+      ["再生数はいつ送ればいいですか？", 5],
+      ["化粧品でシミが消えると書けますか？", 6],
+      ["悪いコメントが増えてきました", 7],
+      ["借りた商品はいつまでに返しますか？", 8],
+      ["契約は自動で延長されますか？", 9],
+      ["流行りの曲を使えますか？", 10],
+      ["途中で中止になったら報酬は出ますか？", 11]
     ];
 
-    const SUGGESTIONS = ["コスメに強い人を探して", "ゲーム実況のYouTuberは？", "どんな経験がありますか？"];
-    const DEMO_NOTE = "※ デモのためシミュレーション応答です";
-    const GUIDE = "「美容」「コスメ」「ゲーム」「料理」「フィットネス」などのジャンルを入力してください。「YouTube」のように媒体も指定できます。";
+    const splitWords = (text) => text.normalize("NFKC").toLowerCase().match(/[一-龠々]+|[ァ-ヴー]+|[a-z0-9]+/g) ?? [];
+    const splitPairs = (text) => {
+      const letters = text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+      return Array.from({ length: letters.length - 1 }, (_, i) => letters.slice(i, i + 2));
+    };
+    const countTerms = (terms) => terms.reduce((counts, term) => counts.set(term, (counts.get(term) ?? 0) + 1), new Map());
 
-    const log = $("chat-log");
-    const input = $("chat-input");
-    let busy = false;
-
-    const el = (tag, className, text = "") => {
-      const node = document.createElement(tag);
-      node.className = className;
-      node.textContent = text;
-      return node;
+    const buildIndex = (split, read) => {
+      const guides = GUIDES.map((guide) => countTerms(split(read(guide)))), spread = countTerms(guides.flatMap((terms) => [...terms.keys()]));
+      const weigh = (terms) => new Map([...terms].filter(([term]) => spread.has(term)).map(([term, n]) => [term, n * Math.log(1 + GUIDES.length / spread.get(term))]));
+      const length = (vector) => Math.hypot(...vector.values()) || 1, vectors = guides.map(weigh);
+      const search = (question) => {
+        const query = weigh(countTerms(split(question)));
+        return vectors.map((vector, id) => ({ id, score: [...query].reduce((sum, [term, weight]) => sum + weight * (vector.get(term) ?? 0), 0) / length(vector) / length(query) }))
+          .filter(({ score }) => score > 0)
+          .sort((a, b) => b.score - a.score);
+      };
+      return { size: guides.reduce((sum, terms) => sum + terms.size, 0), ranks: QUESTIONS.map(([question, answer]) => search(question).findIndex(({ id }) => id === answer) + 1 || Infinity) };
     };
 
-    const append = (node) => {
-      log.append(node);
-      log.scrollTop = log.scrollHeight;
-      return node;
-    };
+    const methods = [
+      buildIndex(splitWords, ([, body]) => body),
+      buildIndex(splitPairs, ([, body]) => body),
+      buildIndex(splitWords, (guide) => guide.join("。"))
+    ];
+    const recall = methods.map(({ ranks }) => `${Math.round((ranks.filter((rank) => rank <= 3).length / ranks.length) * 100)}%`);
 
-    const addUser = (text) =>
-      append(el("div", "max-w-[85%] self-end whitespace-pre-line rounded-xl rounded-br-sm bg-blue-600 px-4 py-2.5 text-white", text));
+    $("exam").append(...QUESTIONS.map(([question], row) => {
+      const line = el("tr");
+      line.append(Object.assign(el("th", "", question), { scope: "row" }), ...methods.map(({ ranks }, column) => {
+        const rank = ranks[row], sign = rank === 1 ? "○" : rank <= 3 ? "△" : "×", cell = el("td");
+        cell.append(el("span", "sr-only", sign), pen(SIGNS[sign](row + column * 5), 20, 20));
+        return cell;
+      }));
+      return line;
+    }));
+    $("scores").append(...[
+      ["Recall@3（3位以内の割合）", recall],
+      ["MRR（順位の良さ）", methods.map(({ ranks }) => (ranks.reduce((sum, rank) => sum + 1 / rank, 0) / ranks.length).toFixed(2))],
+      ["索引の大きさ", methods.map(({ size }) => `${Number((size / methods[0].size).toFixed(1))}倍`)]
+    ].map(([title, values], row) => {
+      const line = el("tr");
+      line.append(Object.assign(el("th", "", title), { scope: "row" }), ...values.map((value, column) => {
+        const cell = el("td"), text = el("b", "", value);
+        if (!row && column === 2) Object.assign(text, { className: "marked" }).dataset.mark = "ring";
+        cell.append(text);
+        return cell;
+      }));
+      return line;
+    }));
+    $("finding").textContent = `見出しを足すだけで、${recall[0]}が${recall[2]}に`;
 
-    const addAgent = (text, creators = [], note = true) => {
-      const bubble = el("div", "max-w-[92%] self-start rounded-xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3 text-slate-700");
-      bubble.append(el("p", "whitespace-pre-line", text));
-      creators.forEach((c) => {
-        const item = el("div", "mt-3 border-t border-slate-200 pt-3");
-        item.append(
-          el("p", "font-semibold text-slate-900", c.name),
-          el("p", "mt-0.5 text-xs text-slate-500", `${c.platform}・フォロワー ${c.followers}・ER ${c.er.toFixed(1)}%`),
-          el("p", "mt-1", c.reason)
-        );
-        bubble.append(item);
-      });
-      if (note) bubble.append(el("p", "mt-3 text-xs text-slate-500", DEMO_NOTE));
-      append(bubble);
-    };
-
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-    const runTool = async (name) => {
-      const row = el("div", "flex items-center gap-2 self-start text-xs text-slate-600");
-      const icon = el("i", "fa-solid fa-gear text-blue-600 motion-safe:animate-spin");
-      const label = el("span", "", `Tool: ${name} を実行中...`);
-      icon.setAttribute("aria-hidden", "true");
-      row.append(icon, label);
-      append(row);
-      await wait(900);
-      icon.className = "fa-solid fa-check text-emerald-600";
-      label.textContent = `Tool: ${name} が完了`;
-    };
-
-    const recommend = async (genre, text) => {
-      const platform = PLATFORMS.find((p) => p.pattern.test(text))?.name;
-      await runTool("search_creators");
-      await runTool("rank_candidates");
-      const creators = genre.creators
-        .filter((c) => !platform || c.platform === platform)
-        .sort((a, b) => b.er - a.er);
-      if (!creators.length) {
-        addAgent(`${genre.name}ジャンルで${platform}の候補は見つかりませんでした。媒体の指定を外してお試しください。`);
-        return;
+    const marks = new Map([...document.querySelectorAll("[data-mark]")].map((mark, i) => {
+      const svg = pen("", 1, 1);
+      if (mark.closest("#top")) {
+        svg.classList.add("draw");
+        svg.firstChild.style.animationDelay = `${0.5 + i * 0.22}s`;
       }
-      const scope = platform ? `${genre.name}ジャンル（${platform}）` : `${genre.name}ジャンル`;
-      addAgent(`${scope}のおすすめは${creators.length}名です。エンゲージメント率（ER）の高い順に表示します。すべて架空のクリエイターです。`, creators);
+      mark.append(svg);
+      return [mark, { svg, seed: i }];
+    }));
+    const fitMarks = new ResizeObserver((entries) => entries.forEach(({ target }) => {
+      const { svg, seed } = marks.get(target), { offsetWidth: w, offsetHeight: h } = target;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.firstChild.setAttribute("d", (target.dataset.mark === "ring" ? ring : underline)(w, h, seed));
+    }));
+    marks.forEach((_, mark) => fitMarks.observe(mark));
+
+    /* 進め方の見本。相談文（続けて送るものは配列）と、正しい検索結果 */
+
+    const CASES = [
+      [["コスメで20万人以上"], "c02 c05"],
+      [["コスメを探して", "YouTubeだけにして"], "c04 c02"],
+      [["TikTok以外の美容系"], "c04 c01 c02"],
+      [["5万〜10万人のゲーム実況"], "c08"],
+      [["料理かフィットネスで、ER7%以上"], "c15 c18 c13"],
+      [["フィットネスをフォロワーの多い順で2人"], "c20 c16"],
+      [["インスタの料理で5万人未満"], "c15"],
+      [["ゲームで100万人以上"], ""]
+    ];
+    const passed = CASES.filter(([messages, expected]) => {
+      const search = messages.reduce((last, message) => nextSearch(last, tidy(message)), null);
+      return findCreators(search).slice(0, search.limit).map(({ id }) => id).join(" ") === expected;
+    });
+    $("graded").textContent = `${CASES.length}問中${passed.length}問正解`;
+
+    /* チャット */
+
+    const PROFILE = [
+      { pattern: /評価|evals?|指標|精度/i, text: "Evaluated RAG Systemでは、検索をRecall@kとMRR、生成をFaithfulnessとAnswer Relevancyで分けて評価します。さらに速度と費用も見て、変更の採否を判断する設計です。" },
+      { pattern: /rag|検索拡張/i, text: "RAGは2つの実績で扱っています。推薦Agentでは投稿の雰囲気や過去の施策の参照に、Evaluated RAG Systemでは評価と改善のサイクルづくりに使っています。" },
+      { pattern: /agent|エージェント|adk|tool/i, text: "Tool useを軸にAI Agentを実装しています。数値の条件はSQL、文脈の理解はRAGと役割を分け、ツールの呼び出しを追える設計を重視しています。" },
+      { pattern: /スキル|技術|言語|python|sql|bigquery|gcp|データ/i, text: "主なスキルは次の3領域です。\n・AI/LLM：LLM API、AI Agent、Google ADK、RAG、Evals\n・Data & Backend：Python、SQL、データパイプライン、BigQuery、GCP\n・Engineering：一気通貫の開発経験、要件整理、GitHub、CI/CD" },
+      { pattern: /プロジェクト|実績|作品|制作/, text: "代表的な実績は2つです。\n・Creator Matching & Recommendation Agent（AI Agent + RAG）\n・Evaluated RAG System（RAG + 評価）\n課題と設計の理由は、このページの「実績」に載せています。" },
+      { pattern: /ポートフォリオ|経験|経歴|強み|得意|自己紹介|あなた|プロフィール|作った人/, text: "仕様提案から設計、実装、リリースまでを一気通貫で担当するアプリケーションエンジニアです。LLM APIやAI Agentの実装経験があり、データ基盤との接続を重視しています。" }
+    ];
+    const GUIDE = "「コスメでフォロワー20万人以上」のように、ジャンル、媒体、人数、ERを組み合わせて相談してください。ジャンルは、美容・コスメ、ゲーム、料理・グルメ、フィットネスです。";
+    const DEMO_NOTE = "※ デモのためシミュレーション応答です";
+
+    const addMessage = (node) => {
+      $("log").append(node);
+      $("log").scrollTop = node.offsetTop - $("log").offsetTop - 12;
+      return node;
+    };
+    const addReply = (text, cards = [], note = "") => {
+      const bubble = el("div", "bot", text);
+      bubble.append(...cards);
+      if (note) bubble.append(el("small", "", note));
+      addMessage(bubble);
+    };
+    const runTool = async (name, detail = "") => {
+      const line = addMessage(el("p", "tool", `Tool: ${name} を実行中...`));
+      await wait(800);
+      line.textContent = `Tool: ${name} が完了${detail && `\n${detail}`}`;
     };
 
-    const respond = async (text) => {
-      const genre = GENRES.find((g) => g.pattern.test(text));
-      const profile = PROFILE.find((p) => p.pattern.test(text));
-      const asksCreator = /クリエイター|インフルエンサー|youtuber|おすすめ|推薦|探し|紹介して/i.test(text);
+    let search = null;
 
-      if (genre && (asksCreator || !profile)) {
-        await recommend(genre, text);
-      } else if (profile) {
-        await runTool("search_portfolio");
-        addAgent(profile.text);
-      } else {
-        await wait(500);
-        addAgent(asksCreator ? `どのジャンルで探しますか？\n${GUIDE}` : `クリエイター探しと、このポートフォリオに関する質問にお答えできます。\n${GUIDE}`);
+    const recommend = async (hint = "") => {
+      const { conditions, order, limit, offset } = search, found = findCreators(search), shown = found.slice(offset, offset + limit), list = Object.values(conditions);
+      const heading = `条件：${list.map(({ label }) => label).join("、") || "なし"}\n`;
+      await runTool("search_creators", `WHERE ${list.map(({ sql }) => sql).join(" AND ") || "true"} ORDER BY ${ORDERS[order].sql} → ${found.length}名`);
+      if (!found.length) return [`${heading}条件に合う人はいませんでした。${suggestRelaxing(search)}${hint}`];
+      if (!shown.length) return [`${heading}条件に合う人は、これまでにお見せした${found.length}名ですべてです。`];
+      const place = found.length > shown.length ? `${found.length}名のうち${offset + 1}〜${offset + shown.length}人目を、` : `${found.length}名です。`;
+      return [`${heading}条件に合うのは${place}${found.length > 1 ? `${ORDERS[order].label}に表示します。` : ""}${hint}`, shown.map((creator) => creatorCard(creator))];
+    };
+
+    const simulate = async (raw) => {
+      const text = tidy(raw), request = readRequest(text), profile = PROFILE.find(({ pattern }) => pattern.test(text));
+      const asks = /クリエイター|インフルエンサー|youtuber|おすすめ|推薦|探し|紹介して/i.test(text);
+      if ((Object.keys(request.conditions).length || (search && (request.order || request.limit))) && (asks || !profile)) {
+        search = nextSearch(search, text, request);
+        return recommend(request.unclear ? "\n人数は「10万人以上」「5万人以下」のように書くと絞り込めます。" : "");
+      }
+      if (profile) {
+        await runTool("read_portfolio");
+        return [profile.text];
+      }
+      if (search && /他|ほか|次|もっと/.test(text)) {
+        search.offset += search.limit;
+        return recommend();
+      }
+      await wait(400);
+      return [`${asks ? "ジャンルを読み取れませんでした。" : "クリエイター探しと、作った人の経験やスキルについて答えます。"}\n${GUIDE}`];
+    };
+
+    /* Claude。Claudeの中で開き、見る人が選んだときだけ使う */
+
+    const AGENT_RULES = `あなたは「Creator Matching Agent」です。PRやタイアップの相談に、合うクリエイターを根拠つきで推薦します。
+- クリエイターを挙げるときは、必ず search_creators を使い、結果にいる人だけを選びます。最大3名です。
+- 相談があいまいでも、目的や届けたい相手からジャンルや条件を考えて検索します。
+- 結果が0件なら推測で埋めず、どの条件をゆるめればよいかを伝えます。
+- このサイトを作ったエンジニアについて聞かれたら read_portfolio を使い、書かれていることだけを答えます。
+- それ以外の話題には、できることを短く案内します。
+- 丁寧な日本語で、messageは200字以内。reasonは相談内容に結びつけて60字以内で書きます。
+最後の返答は、次の形のJSONだけにします: {"message":"文章","creators":[{"id":"c01","reason":"理由"}]}
+推薦がないときは creators を [] にします。`;
+    const UNAVAILABLE = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed", "tools_unavailable"];
+
+    let claude = null, control = null, busy = false;
+    const history = [];
+
+    const setMode = () => {
+      $("live-row").hidden = !claude;
+      $("mode").textContent = claude && $("live").checked
+        ? "Claudeが答えます。あなたのClaudeの利用枠を使います。クリエイターは架空です。"
+        : "デモです。AIではなく、決まった手順で答えます。クリエイターは架空です。";
+    };
+
+    const askClaude = async (question) => {
+      control = new AbortController();
+      $("send").textContent = "止める";
+      const thinking = addMessage(el("p", "tool", "Claudeが考えています...")), log = (text) => thinking.before(el("p", "tool", text));
+      const tools = [
+        {
+          name: "search_creators",
+          description: "架空のクリエイター名簿を条件で検索し、該当者をERの高い順に返す。指定しない条件は絞り込まない。",
+          inputSchema: {
+            type: "object",
+            properties: {
+              genre: { type: "string", enum: GENRES.map(({ name }) => name) },
+              platform: { type: "string", enum: PLATFORMS.map(({ name }) => name) },
+              minFollowers: { type: "number" },
+              maxFollowers: { type: "number" },
+              minEr: { type: "number", description: "エンゲージメント率(%)の下限" }
+            }
+          },
+          execute: ({ genre, platform, minFollowers, maxFollowers, minEr }) => {
+            const found = CREATORS.filter((c) => (!genre || c.genre === genre) && (!platform || c.platform === platform) && c.followers >= (Number(minFollowers) || 0) && c.followers <= (Number(maxFollowers) || Infinity) && c.er >= (Number(minEr) || 0)).sort(ORDERS.er.compare);
+            const used = [genre, platform, minFollowers && `${formatCount(Number(minFollowers))}人以上`, maxFollowers && `${formatCount(Number(maxFollowers))}人以下`, minEr && `ER ${minEr}%以上`].filter(Boolean);
+            log(`Tool: search_creators\n${used.join("、") || "条件なし"} → ${found.length}名`);
+            return found;
+          }
+        },
+        {
+          name: "read_portfolio",
+          description: "このサイトを作ったエンジニアの経験、スキル、実績、仕事の進め方を返す。",
+          inputSchema: { type: "object", properties: {} },
+          execute: () => {
+            log("Tool: read_portfolio");
+            return [...PROFILE.map(({ text }) => text), $("about").innerText, $("approach").innerText].join("\n\n");
+          }
+        }
+      ];
+      try {
+        const answer = await claude.json([{ role: "user", content: AGENT_RULES }, ...history.slice(-8), { role: "user", content: question }], { tools, signal: control.signal });
+        thinking.remove();
+        const message = String(answer?.message ?? ""), picks = Array.isArray(answer?.creators) ? answer.creators : [];
+        const creators = picks.filter((pick) => CREATORS.some(({ id }) => id === pick?.id)).slice(0, 3).map(({ id, reason }) => ({ id, reason: String(reason ?? "") }));
+        history.push({ role: "user", content: question }, { role: "assistant", content: JSON.stringify({ message, creators }) });
+        addReply(message, creators.map(({ id, reason }) => creatorCard(CREATORS.find((c) => c.id === id), reason)), "※ Claudeが作った応答です。クリエイターは架空です。");
+        return true;
+      } catch (error) {
+        if (error?.code === "cancelled") {
+          addMessage(el("p", "tool", "止めました。"));
+          return true;
+        }
+        if (UNAVAILABLE.includes(error?.code)) claude = null;
+        $("live").checked = false;
+        setMode();
+        addMessage(el("p", "tool", error?.code === "rate_limited" ? "Claudeの利用上限に達したため、デモの応答に切り替えます。" : "Claudeの応答を受け取れなかったため、デモの応答に切り替えます。"));
+        return false;
+      } finally {
+        thinking.remove();
+        control = null;
+        $("send").textContent = "送る";
       }
     };
 
     const send = async (raw) => {
+      if (busy) return control?.abort();
       const text = raw.trim();
-      if (!text || busy) return;
+      if (!text) return $("question").focus();
       busy = true;
-      $("chat-send").disabled = true;
-      input.value = "";
-      addUser(text);
-      try {
-        await respond(text);
-      } finally {
-        busy = false;
-        $("chat-send").disabled = false;
+      $("question").value = "";
+      addMessage(el("div", "me", text));
+      if (!claude || !$("live").checked || !(await askClaude(text))) {
+        const [message, cards] = await simulate(text);
+        addReply(message, cards, DEMO_NOTE);
       }
+      busy = false;
     };
 
-    const setChat = (open) => {
+    const openChat = (open) => {
       $("chat").hidden = !open;
-      $("chat-toggle").setAttribute("aria-expanded", open);
-      $("chat-toggle").setAttribute("aria-label", `Creator Matching Agentを${open ? "閉じる" : "開く"}`);
-      (open ? input : $("chat-toggle")).focus();
+      $("toggle").hidden = open;
+      $("toggle").setAttribute("aria-expanded", open);
+      if (!open) $("toggle").focus();
+      else if (matchMedia("(pointer: fine)").matches) $("question").focus();
+      else $("close").focus();
     };
 
-    $("chat-toggle").addEventListener("click", () => setChat($("chat").hidden));
-    $("chat-close").addEventListener("click", () => setChat(false));
-    document.querySelector("[data-open-chat]").addEventListener("click", () => setChat(true));
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !e.isComposing && !$("chat").hidden) setChat(false);
-    });
-
-    $("chat-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      send(input.value);
+    document.querySelectorAll("[data-open]").forEach((button) => button.addEventListener("click", () => openChat(true)));
+    $("close").addEventListener("click", () => openChat(false));
+    $("chat").addEventListener("keydown", (event) => event.key === "Escape" && !event.isComposing && openChat(false));
+    $("live").addEventListener("change", setMode);
+    $("ask").addEventListener("submit", (event) => {
+      event.preventDefault();
+      send($("question").value);
     });
     // 日本語変換を確定するEnterでは送信しない
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && (e.isComposing || e.keyCode === 229)) e.preventDefault();
+    $("question").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.isComposing || event.keyCode === 229)) event.preventDefault();
     });
-
-    SUGGESTIONS.forEach((text) => {
-      const chip = el("button", "shrink-0 cursor-pointer rounded-full border border-slate-300 px-3 py-1.5 text-xs text-slate-700 transition-colors hover:border-blue-500 hover:text-blue-700", text);
+    ["コスメで20万人以上", "YouTubeだけにして", "どんな経験がありますか？"].forEach((text) => {
+      const chip = el("button", "chip shrink-0", text);
       chip.type = "button";
-      chip.addEventListener("click", () => send(text));
-      $("chat-suggestions").append(chip);
+      chip.addEventListener("click", () => busy || send(text));
+      $("chips").append(chip);
     });
 
-    addAgent(`こんにちは。施策に合うクリエイターを推薦するAgentのデモです。\n${GUIDE}\nスキルや経験についての質問も受け付けています。`);
+    setMode();
+    addReply(`施策に合うクリエイターを探します。${GUIDE}\n作った人の経験やスキルについても聞けます。`);
+
+    // Claudeの中で開いている間にページが更新されても、書きかけの相談と表示を残す
+    const hot = window.claude?.hot;
+    hot?.snapshot?.(() => ({ question: $("question").value, live: $("live").checked, open: !$("chat").hidden, only: document.body.classList.contains("only") }));
+    hot?.ready?.((saved) => {
+      $("question").value = saved?.question ?? "";
+      $("live").checked = Boolean(saved?.live);
+      if (saved?.open) openChat(true);
+      if (saved?.only) setOnly(true);
+      setMode();
+    });
+
+    window.claude?.use?.("sample")?.then((sample) => {
+      claude = sample;
+      setMode();
+    }).catch(() => {});
+  }
   </script>
 </body>
 </html>
