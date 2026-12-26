@@ -60,7 +60,7 @@ python3 make_mv.py わすれものセンター_Female_ver._1.wav --song song/ele
 ## 中身
 | 場所 | 役割 |
 |---|---|
-| `char/rei.py` | 午前れいを描くコード（正面・横・背面、表情、腕と脚の角度）。これが絵の正本 |
+| `char/rei.py` | 午前れいを描くコード（正面・横・背面、表情、腕と脚の角度、等身）。シール調の絵の正本。アニメ調の正本は Kling AI で作る（`kling/anime/`） |
 | `char/sheet.py` `char/export.py` `char/thumb.py` | 設定画、Kling 用の絵と MV 用のコマ、サムネイルを書き出す |
 | `char/out/` | 書き出した絵（設定画、Kling 用、MV 用のコマ、サムネイル） |
 | `song/` | 歌詞と、Suno に貼る一式 |
@@ -71,6 +71,9 @@ python3 make_mv.py わすれものセンター_Female_ver._1.wav --song song/ele
 | `mv/render.js` | 1 コマずつ描いて動画にする |
 | `mv/still.js` | 指定した時刻の絵を 1 枚だけ書き出す（確認用） |
 | `kling/` | Kling でキャラクターを固定する手順と、登録する絵、開始フレーム |
+| `kling/anime/` | アニメ調の午前れいを Kling AI で作る貼り付け表（これからの正本） |
+| `kling/wasuremono_electro_swing/` | この曲の Kling AI 用の素材セット（クリップごとの文） |
+| `char/sheet_heads.py` | 等身の見本（いまの版と二等身）を書き出す |
 | `fonts/` | 使っているフォント（SIL Open Font License。ライセンス文を同梱） |
 
 ## 場面

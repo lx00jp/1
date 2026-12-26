@@ -43,6 +43,48 @@ PAL = {
 
 SW = 7  # 主線の太さ
 
+# --- 等身（頭身）---
+# 目印の高さ（いまの版の座標）: はがれかけの先、髪のてっぺん、あご、足の裏
+Y_FLAP, Y_HAIR, Y_CHIN, Y_SOLE = 20, 96, 568, 1232
+HEADS = (Y_SOLE - Y_HAIR) / (Y_CHIN - Y_HAIR)   # いまの版は約 2.4 等身
+_K = 1.0   # いま描いている部品の拡大率。主線の太さを、どの等身でも同じにするために使う
+
+
+def _prop(heads):
+    """等身から (頭の拡大率, 体の拡大率) を出す。heads=None は、いまの版（どちらも 1）。
+
+    頭は「はがれかけの先」を、体は「足の裏」を動かさずに拡大・縮小する。
+    だから絵の枠も身長も、どの等身でも同じになる（MV の素材を同じ枠のまま差し替えられる）。
+    頭の高さ（髪のてっぺん〜あご）× heads ＝ 髪のてっぺん〜足の裏、になるように決める。"""
+    if heads is None:
+        return 1.0, 1.0
+    kh = (Y_SOLE - Y_FLAP) / ((Y_CHIN - Y_HAIR) * heads + (Y_HAIR - Y_FLAP))
+    chin = Y_FLAP + kh * (Y_CHIN - Y_FLAP)
+    kb = (Y_SOLE - chin) / (Y_SOLE - Y_CHIN)
+    return kh, kb
+
+
+class _part:
+    """with _part(k): の中で作った部品は、あとで k 倍して置く。主線は k で割っておくので、太さは変わらない。"""
+
+    def __init__(self, k):
+        self.k = k
+
+    def __enter__(self):
+        global _K
+        self.prev, _K = _K, self.k
+
+    def __exit__(self, *a):
+        global _K
+        _K = self.prev
+
+
+def _grp(inner, k, ay):
+    """部品を、(500, ay) を動かさずに k 倍する。k=1 のときは何も足さない（いまの版と同じ文字列になる）。"""
+    if k == 1:
+        return inner
+    return f'<g transform="translate(500 {ay}) scale({k:.5f}) translate(-500 {-ay})">{inner}</g>'
+
 
 def defs(p=PAL, uid=""):
     """グラデーションと、シールのふち（白い型抜き）を作るフィルター。"""
@@ -77,7 +119,7 @@ def defs(p=PAL, uid=""):
 
 
 def _st(p):
-    return f'stroke="{p["ink"]}" stroke-width="{SW}" stroke-linejoin="round" stroke-linecap="round"'
+    return f'stroke="{p["ink"]}" stroke-width="{SW / _K:g}" stroke-linejoin="round" stroke-linecap="round"'
 
 
 def _eye(cx, cy, p, uid, flip=False, state="half", sx=1.0, tag=""):
@@ -281,149 +323,181 @@ def _front_hair(p, uid):
 
 
 def front(p=PAL, uid="", eyes="half", mouth="flat", brows="flat", head=0,
-          arm_l=12, arm_r=12, leg_l=0, leg_r=0, parts="all"):
-    """正面。head は首のかしげ（度）、arm_* は肩の回転（度。12 で自然に下ろす。150 で上げる）。"""
+          arm_l=12, arm_r=12, leg_l=0, leg_r=0, parts="all", heads=None):
+    """正面。head は首のかしげ（度）、arm_* は肩の回転（度。12 で自然に下ろす。150 で上げる）。
+    heads は等身（None = いまの版。2 = 二等身）。"""
     k = p["ink"]
-    st = _st(p)
-    s = []
-    A = s.append
+    kh, kb = _prop(heads)
     hg = f'transform="rotate({head} 500 566)"'
 
-    A(f'<g {hg}>{_back_hair(p, uid)}</g>')
-    A(_leg(p, 458, leg_l))
-    A(_leg(p, 542, leg_r))
-    A(_skirt(p))
-    A(f'<path d="M 472 540 L 472 606 Q 500 620 528 606 L 528 540 Z" fill="{p["skin_sh"]}" {st}/>')
-    A(_torso(p))
-    A(_patch_and_tag(p))
-    A(_arm(p, arm_l, -1))
-    A(_arm(p, arm_r, 1))
-    A(f'<path d="M 440 588 Q 500 630 560 588 L 572 616 Q 500 664 428 616 Z" fill="{p["jacket_sh"]}" {st}/>')
-    A(f'<path d="M 436 604 Q 500 650 564 604" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>')
+    with _part(kb):   # --- 体 ---
+        st = _st(p)
+        s = []
+        A = s.append
+        A(_leg(p, 458, leg_l))
+        A(_leg(p, 542, leg_r))
+        A(_skirt(p))
+        A(f'<path d="M 472 540 L 472 606 Q 500 620 528 606 L 528 540 Z" fill="{p["skin_sh"]}" {st}/>')
+        A(_torso(p))
+        A(_patch_and_tag(p))
+        A(_arm(p, arm_l, -1))
+        A(_arm(p, arm_r, 1))
+        A(f'<path d="M 440 588 Q 500 630 560 588 L 572 616 Q 500 664 428 616 Z" fill="{p["jacket_sh"]}" {st}/>')
+        A(f'<path d="M 436 604 Q 500 650 564 604" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>')
+        body = "".join(s)
 
-    A(f'<g {hg}>')
-    A(f'<path d="M 322 340 C 318 430 352 508 432 550 Q 500 586 568 550 C 648 508 682 430 678 340 C 678 215 598 160 500 160 C 402 160 322 215 322 340 Z" fill="{p["skin"]}" {st}/>')
-    A(f'<path d="M 326 340 Q 500 404 674 340 L 674 300 L 326 300 Z" fill="{p["skin_sh"]}" opacity=".7"/>')
-    A(f'<ellipse cx="378" cy="488" rx="30" ry="16" fill="{p["blush"]}" opacity=".55"/>')
-    A(f'<ellipse cx="622" cy="488" rx="30" ry="16" fill="{p["blush"]}" opacity=".55"/>')
-    A(_eye(412, 434, p, uid, flip=False, state=eyes))
-    A(_eye(588, 434, p, uid, flip=True, state=eyes))
-    A(_mouth(mouth, p))
-    A(_star(642, 518, 16, p["zero"], k, rot=12))
-    A(_front_hair(p, uid))
-    by = {"flat": (386, 382, 430, 378), "up": (386, 370, 430, 360), "sad": (386, 372, 430, 384)}[brows]
-    A(f'<path d="M {by[0]} {by[1]} L {by[2]} {by[3]}" stroke="{k}" stroke-width="8" stroke-linecap="round" opacity=".85"/>')
-    A(f'<path d="M {1000 - by[0]} {by[1]} L {1000 - by[2]} {by[3]}" stroke="{k}" stroke-width="8" stroke-linecap="round" opacity=".85"/>')
-    A(_flap(p, uid))
-    A('</g>')
-    return "".join(s)
+    with _part(kh):   # --- 頭 ---
+        st = _st(p)
+        hair_b = f'<g {hg}>{_back_hair(p, uid)}</g>'
+        s = []
+        A = s.append
+        A(f'<g {hg}>')
+        A(f'<path d="M 322 340 C 318 430 352 508 432 550 Q 500 586 568 550 C 648 508 682 430 678 340 C 678 215 598 160 500 160 C 402 160 322 215 322 340 Z" fill="{p["skin"]}" {st}/>')
+        A(f'<path d="M 326 340 Q 500 404 674 340 L 674 300 L 326 300 Z" fill="{p["skin_sh"]}" opacity=".7"/>')
+        A(f'<ellipse cx="378" cy="488" rx="30" ry="16" fill="{p["blush"]}" opacity=".55"/>')
+        A(f'<ellipse cx="622" cy="488" rx="30" ry="16" fill="{p["blush"]}" opacity=".55"/>')
+        A(_eye(412, 434, p, uid, flip=False, state=eyes))
+        A(_eye(588, 434, p, uid, flip=True, state=eyes))
+        A(_mouth(mouth, p))
+        A(_star(642, 518, 16, p["zero"], k, rot=12))
+        A(_front_hair(p, uid))
+        by = {"flat": (386, 382, 430, 378), "up": (386, 370, 430, 360), "sad": (386, 372, 430, 384)}[brows]
+        A(f'<path d="M {by[0]} {by[1]} L {by[2]} {by[3]}" stroke="{k}" stroke-width="8" stroke-linecap="round" opacity=".85"/>')
+        A(f'<path d="M {1000 - by[0]} {by[1]} L {1000 - by[2]} {by[3]}" stroke="{k}" stroke-width="8" stroke-linecap="round" opacity=".85"/>')
+        A(_flap(p, uid))
+        A('</g>')
+        face = "".join(s)
+
+    # 重ねる順: うしろ髪 → 体 → 顔と前髪
+    return _grp(hair_b, kh, Y_FLAP) + _grp(body, kb, Y_SOLE) + _grp(face, kh, Y_FLAP)
 
 
-def back(p=PAL, uid=""):
-    """背面。"""
+def back(p=PAL, uid="", heads=None):
+    """背面。heads は等身（None = いまの版。2 = 二等身）。"""
     k = p["ink"]
-    st = _st(p)
-    s = []
-    A = s.append
-    A(_leg(p, 458, 0, back=True))
-    A(_leg(p, 542, 0, back=True))
-    A(_skirt(p))
-    A(_torso(p, back=True))
-    A(_arm(p, 12, -1))
-    A(_arm(p, 12, 1))
-    A(f'<path d="M 440 588 Q 500 610 560 588 L 572 620 Q 500 644 428 620 Z" fill="{p["jacket_sh"]}" {st}/>')
-    A(f'<path d="M 434 606 Q 500 630 566 606" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>')
-    # うしろ頭（ボブ）
-    A(f'<path d="M 262 350 C 250 190 370 96 500 96 C 630 96 750 190 738 350 C 746 450 734 530 706 578 '
-      f'C 694 600 668 606 650 596 Q 500 620 350 596 C 332 606 306 600 294 578 C 266 530 254 450 262 350 Z" fill="url(#hairg{uid})" {st}/>')
-    A(f'<path d="M 310 270 Q 500 188 690 270 Q 500 226 310 270 Z" fill="{p["hair_hi"]}" opacity=".95"/>')
-    for d in ("M 500 110 Q 496 300 500 600", "M 400 330 Q 388 460 404 596", "M 600 330 Q 612 460 596 596",
-              "M 318 420 Q 308 500 326 572", "M 682 420 Q 692 500 674 572"):
-        A(f'<path d="{d}" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".4"/>')
-    # 毛先のはがれ（背面では向かって右）
-    A(f'<path d="M 680 590 C 700 606 732 606 754 588 C 732 586 716 574 708 552 C 704 568 694 582 680 590 Z" fill="url(#holo{uid})" {st}/>')
-    A(_flap(p, uid, mirror=True))
-    return "".join(s)
+    kh, kb = _prop(heads)
+
+    with _part(kb):   # --- 体 ---
+        st = _st(p)
+        s = []
+        A = s.append
+        A(_leg(p, 458, 0, back=True))
+        A(_leg(p, 542, 0, back=True))
+        A(_skirt(p))
+        A(_torso(p, back=True))
+        A(_arm(p, 12, -1))
+        A(_arm(p, 12, 1))
+        A(f'<path d="M 440 588 Q 500 610 560 588 L 572 620 Q 500 644 428 620 Z" fill="{p["jacket_sh"]}" {st}/>')
+        A(f'<path d="M 434 606 Q 500 630 566 606" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>')
+        body = "".join(s)
+
+    with _part(kh):   # --- 頭 ---
+        st = _st(p)
+        s = []
+        A = s.append
+        # うしろ頭（ボブ）
+        A(f'<path d="M 262 350 C 250 190 370 96 500 96 C 630 96 750 190 738 350 C 746 450 734 530 706 578 '
+          f'C 694 600 668 606 650 596 Q 500 620 350 596 C 332 606 306 600 294 578 C 266 530 254 450 262 350 Z" fill="url(#hairg{uid})" {st}/>')
+        A(f'<path d="M 310 270 Q 500 188 690 270 Q 500 226 310 270 Z" fill="{p["hair_hi"]}" opacity=".95"/>')
+        for d in ("M 500 110 Q 496 300 500 600", "M 400 330 Q 388 460 404 596", "M 600 330 Q 612 460 596 596",
+                  "M 318 420 Q 308 500 326 572", "M 682 420 Q 692 500 674 572"):
+            A(f'<path d="{d}" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".4"/>')
+        # 毛先のはがれ（背面では向かって右）
+        A(f'<path d="M 680 590 C 700 606 732 606 754 588 C 732 586 716 574 708 552 C 704 568 694 582 680 590 Z" fill="url(#holo{uid})" {st}/>')
+        A(_flap(p, uid, mirror=True))
+        hd = "".join(s)
+
+    return _grp(body, kb, Y_SOLE) + _grp(hd, kh, Y_FLAP)
 
 
-def side(p=PAL, uid="", eyes="half", mouth="flat", arm=6, leg_n=0, leg_f=0):
-    """横（向かって左向き。本人の左側が見える）。"""
+def side(p=PAL, uid="", eyes="half", mouth="flat", arm=6, leg_n=0, leg_f=0, heads=None):
+    """横（向かって左向き。本人の左側が見える）。heads は等身（None = いまの版。2 = 二等身）。"""
     k = p["ink"]
-    st = _st(p)
-    s = []
-    A = s.append
+    kh, kb = _prop(heads)
 
-    def leg(x, angle, far):
-        g = [f'<g transform="translate({x} 884) rotate({angle})"' + (' opacity="1"' if not far else '') + '>']
-        skin = p["skin_sh"] if far else p["skin"]
-        g.append(f'<path d="M -30 0 L -28 176 L 28 176 L 30 0 Z" fill="{skin}" {st}/>')
-        g.append(f'<path d="M -32 140 C -46 158 -48 188 -38 208 C -50 228 -46 258 -36 280 L 38 280 C 48 258 50 228 40 208 C 50 188 48 158 32 140 Z" fill="{p["sock_sh"] if far else p["sock"]}" {st}/>')
-        for y, o in ((174, .4), (208, .55), (246, .4)):
-            g.append(f'<path d="M -36 {y} Q 0 {y + 13} 38 {y}" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity="{o}"/>')
-        # くつ（つま先が左）
-        g.append(f'<path d="M 44 266 L 46 348 L -74 348 C -96 348 -102 322 -90 306 C -74 286 -52 274 -28 266 Z" fill="{p["sock_sh"] if far else p["shoe"]}" {st}/>')
-        g.append(f'<path d="M 46 316 L 46 348 L -74 348 C -92 348 -100 330 -96 316 Z" fill="{p["skirt_sh"] if far else p["rib_a"]}" {st}/>')
-        g.append(f'<path d="M -52 282 Q -30 300 -6 300" fill="none" stroke="{p["rib_b"]}" stroke-width="9" stroke-linecap="round"/>')
-        g.append('</g>')
-        return "".join(g)
+    with _part(kb):   # --- 体（えりまで）---
+        st = _st(p)
+        s = []
+        A = s.append
 
-    A(leg(478, leg_f, True))
-    A(leg(520, leg_n, False))
-    # スカート
-    A(f'<path d="M 420 872 Q 500 896 590 872 L 604 940 Q 500 968 404 940 Z" fill="{p["skirt"]}" {st}/>')
-    for x in (446, 492, 540):
-        A(f'<path d="M {x} 894 L {x - 3} 958" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".55"/>')
-    # くび
-    A(f'<path d="M 462 540 L 462 610 L 520 610 L 520 540 Z" fill="{p["skin_sh"]}" {st}/>')
-    # 胴（前が左）
-    A(f'<path d="M 452 604 C 420 620 404 660 400 720 L 392 886 Q 500 916 606 886 L 600 720 C 598 660 584 620 556 604 Z" fill="{p["jacket"]}" {st}/>')
-    A(f'<path d="M 394 858 Q 500 888 604 858 L 606 888 Q 500 918 392 888 Z" fill="{p["jacket_sh"]}" {st}/>')
-    A(f'<path d="M 394 868 Q 500 898 604 868" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>')
-    A(f'<path d="M 393 880 Q 500 910 605 880" fill="none" stroke="{p["rib_b"]}" stroke-width="6"/>')
-    # 胸の「0」（斜めから見えるので細い）
-    A(f'<ellipse cx="424" cy="724" rx="19" ry="48" fill="{p["sleeve"]}" {st}/>')
-    A(f'<ellipse cx="424" cy="724" rx="10" ry="34" fill="{p["zero"]}" stroke="{k}" stroke-width="5"/>')
-    # 荷札のひもが前に少し見える
-    A(f'<path d="M 440 622 C 422 640 408 652 398 672" fill="none" stroke="{p["tag_ring"]}" stroke-width="5" stroke-linecap="round"/>')
-    A('<g transform="translate(390 716) rotate(10)">'
-      f'<path d="M -12 -34 L -4 -52 L 8 -52 L 14 -34 L 14 50 L -12 50 Z" fill="{p["tag"]}" {st}/>'
-      f'<circle cx="1" cy="-34" r="7" fill="#FFFFFF" stroke="{p["tag_ring"]}" stroke-width="6"/></g>')
-    # そで（手前）
-    A(f'<g transform="translate(506 630) rotate({arm})">'
-      f'<path d="M -34 -24 C -52 10 -58 120 -54 236 Q -8 258 44 238 C 44 150 44 70 44 10 C 40 -18 -4 -36 -34 -24 Z" fill="{p["sleeve"]}" {st}/>'
-      f'<path d="M -56 226 Q -8 248 46 228 C 52 256 48 284 34 294 Q -6 310 -44 294 C -58 284 -62 254 -56 226 Z" fill="{p["jacket_sh"]}" {st}/>'
-      f'<path d="M -57 250 Q -6 270 48 250" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>'
-      f'<path d="M -54 268 Q -6 288 45 269" fill="none" stroke="{p["rib_b"]}" stroke-width="6"/></g>')
-    # えり
-    A(f'<path d="M 442 590 L 548 590 L 556 622 L 432 622 Z" fill="{p["jacket_sh"]}" {st}/>')
-    A(f'<path d="M 436 606 L 552 606" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>')
+        def leg(x, angle, far):
+            g = [f'<g transform="translate({x} 884) rotate({angle})"' + (' opacity="1"' if not far else '') + '>']
+            skin = p["skin_sh"] if far else p["skin"]
+            g.append(f'<path d="M -30 0 L -28 176 L 28 176 L 30 0 Z" fill="{skin}" {st}/>')
+            g.append(f'<path d="M -32 140 C -46 158 -48 188 -38 208 C -50 228 -46 258 -36 280 L 38 280 C 48 258 50 228 40 208 C 50 188 48 158 32 140 Z" fill="{p["sock_sh"] if far else p["sock"]}" {st}/>')
+            for y, o in ((174, .4), (208, .55), (246, .4)):
+                g.append(f'<path d="M -36 {y} Q 0 {y + 13} 38 {y}" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity="{o}"/>')
+            # くつ（つま先が左）
+            g.append(f'<path d="M 44 266 L 46 348 L -74 348 C -96 348 -102 322 -90 306 C -74 286 -52 274 -28 266 Z" fill="{p["sock_sh"] if far else p["shoe"]}" {st}/>')
+            g.append(f'<path d="M 46 316 L 46 348 L -74 348 C -92 348 -100 330 -96 316 Z" fill="{p["skirt_sh"] if far else p["rib_a"]}" {st}/>')
+            g.append(f'<path d="M -52 282 Q -30 300 -6 300" fill="none" stroke="{p["rib_b"]}" stroke-width="9" stroke-linecap="round"/>')
+            g.append('</g>')
+            return "".join(g)
 
-    # うしろ髪（かげ）
-    A(f'<path d="M 470 560 L 690 560 L 672 596 C 640 608 560 606 470 596 Z" fill="{p["hair_sh"]}" {st}/>')
-    # かお（左向き）
-    A(f'<path d="M 520 240 L 330 240 C 304 300 300 372 302 412 Q 282 440 300 458 C 300 500 318 540 366 560 Q 440 580 520 548 Z" fill="{p["skin"]}" {st}/>')
-    A(f'<path d="M 308 352 Q 400 396 500 352 L 500 300 L 308 300 Z" fill="{p["skin_sh"]}" opacity=".7"/>')
-    A(f'<ellipse cx="392" cy="490" rx="30" ry="17" fill="{p["blush"]}" opacity=".55"/>')
-    A(_eye(366, 436, p, uid, flip=True, state=eyes, sx=0.72, tag="s"))
-    A(_star(422, 520, 16, p["zero"], k, rot=12))
-    if mouth == "sing":
-        A(f'<path d="M 302 500 Q 330 494 334 510 Q 328 530 306 526 Z" fill="{p["mouth"]}" stroke="{k}" stroke-width="5" stroke-linejoin="round"/>')
-    else:
-        A(f'<path d="M 304 510 Q 316 516 328 510" fill="none" stroke="{k}" stroke-width="5.5" stroke-linecap="round"/>')
-    # 髪（横）
-    A('<path d="M 312 350 C 292 310 288 262 300 218 C 330 132 420 96 500 96 C 640 96 746 196 734 356 '
-      'C 730 452 712 536 676 588 C 662 606 628 608 612 594 L 474 594 C 456 600 440 594 432 580 '
-      'C 448 528 456 460 450 398 C 448 378 442 362 434 350 Q 402 378 364 362 L 358 340 Q 338 366 312 350 Z" '
-      f'fill="url(#hairg{uid})" {st}/>')
-    A(f'<path d="M 318 250 Q 440 170 660 240 Q 470 206 318 250 Z" fill="{p["hair_hi"]}" opacity=".95"/>')
-    for d in ("M 358 340 Q 356 306 366 276", "M 560 300 Q 584 440 556 592", "M 660 330 Q 676 460 642 590", "M 470 420 Q 476 500 462 570"):
-        A(f'<path d="{d}" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".4"/>')
-    A(f'<path d="M 344 386 L 384 380" stroke="{k}" stroke-width="8" stroke-linecap="round" opacity=".85"/>')
-    # うしろの毛先のはがれ
-    A(f'<path d="M 676 588 C 700 604 730 602 750 584 C 730 584 714 572 706 552 C 700 566 690 580 676 588 Z" fill="url(#holo{uid})" {st}/>')
-    # てっぺんのはがれかけ（横から）
-    A(f'<g transform="translate(-70 0)">{_flap(p, uid)}</g>')
-    return "".join(s)
+        A(leg(478, leg_f, True))
+        A(leg(520, leg_n, False))
+        # スカート
+        A(f'<path d="M 420 872 Q 500 896 590 872 L 604 940 Q 500 968 404 940 Z" fill="{p["skirt"]}" {st}/>')
+        for x in (446, 492, 540):
+            A(f'<path d="M {x} 894 L {x - 3} 958" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".55"/>')
+        # くび
+        A(f'<path d="M 462 540 L 462 610 L 520 610 L 520 540 Z" fill="{p["skin_sh"]}" {st}/>')
+        # 胴（前が左）
+        A(f'<path d="M 452 604 C 420 620 404 660 400 720 L 392 886 Q 500 916 606 886 L 600 720 C 598 660 584 620 556 604 Z" fill="{p["jacket"]}" {st}/>')
+        A(f'<path d="M 394 858 Q 500 888 604 858 L 606 888 Q 500 918 392 888 Z" fill="{p["jacket_sh"]}" {st}/>')
+        A(f'<path d="M 394 868 Q 500 898 604 868" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>')
+        A(f'<path d="M 393 880 Q 500 910 605 880" fill="none" stroke="{p["rib_b"]}" stroke-width="6"/>')
+        # 胸の「0」（斜めから見えるので細い）
+        A(f'<ellipse cx="424" cy="724" rx="19" ry="48" fill="{p["sleeve"]}" {st}/>')
+        A(f'<ellipse cx="424" cy="724" rx="10" ry="34" fill="{p["zero"]}" stroke="{k}" stroke-width="5"/>')
+        # 荷札のひもが前に少し見える
+        A(f'<path d="M 440 622 C 422 640 408 652 398 672" fill="none" stroke="{p["tag_ring"]}" stroke-width="5" stroke-linecap="round"/>')
+        A('<g transform="translate(390 716) rotate(10)">'
+          f'<path d="M -12 -34 L -4 -52 L 8 -52 L 14 -34 L 14 50 L -12 50 Z" fill="{p["tag"]}" {st}/>'
+          f'<circle cx="1" cy="-34" r="7" fill="#FFFFFF" stroke="{p["tag_ring"]}" stroke-width="6"/></g>')
+        # そで（手前）
+        A(f'<g transform="translate(506 630) rotate({arm})">'
+          f'<path d="M -34 -24 C -52 10 -58 120 -54 236 Q -8 258 44 238 C 44 150 44 70 44 10 C 40 -18 -4 -36 -34 -24 Z" fill="{p["sleeve"]}" {st}/>'
+          f'<path d="M -56 226 Q -8 248 46 228 C 52 256 48 284 34 294 Q -6 310 -44 294 C -58 284 -62 254 -56 226 Z" fill="{p["jacket_sh"]}" {st}/>'
+          f'<path d="M -57 250 Q -6 270 48 250" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>'
+          f'<path d="M -54 268 Q -6 288 45 269" fill="none" stroke="{p["rib_b"]}" stroke-width="6"/></g>')
+        # えり
+        A(f'<path d="M 442 590 L 548 590 L 556 622 L 432 622 Z" fill="{p["jacket_sh"]}" {st}/>')
+        A(f'<path d="M 436 606 L 552 606" fill="none" stroke="{p["rib_a"]}" stroke-width="6"/>')
+        body = "".join(s)
+
+    with _part(kh):   # --- 頭 ---
+        st = _st(p)
+        s = []
+        A = s.append
+        # うしろ髪（かげ）
+        A(f'<path d="M 470 560 L 690 560 L 672 596 C 640 608 560 606 470 596 Z" fill="{p["hair_sh"]}" {st}/>')
+        # かお（左向き）
+        A(f'<path d="M 520 240 L 330 240 C 304 300 300 372 302 412 Q 282 440 300 458 C 300 500 318 540 366 560 Q 440 580 520 548 Z" fill="{p["skin"]}" {st}/>')
+        A(f'<path d="M 308 352 Q 400 396 500 352 L 500 300 L 308 300 Z" fill="{p["skin_sh"]}" opacity=".7"/>')
+        A(f'<ellipse cx="392" cy="490" rx="30" ry="17" fill="{p["blush"]}" opacity=".55"/>')
+        A(_eye(366, 436, p, uid, flip=True, state=eyes, sx=0.72, tag="s"))
+        A(_star(422, 520, 16, p["zero"], k, rot=12))
+        if mouth == "sing":
+            A(f'<path d="M 302 500 Q 330 494 334 510 Q 328 530 306 526 Z" fill="{p["mouth"]}" stroke="{k}" stroke-width="5" stroke-linejoin="round"/>')
+        else:
+            A(f'<path d="M 304 510 Q 316 516 328 510" fill="none" stroke="{k}" stroke-width="5.5" stroke-linecap="round"/>')
+        # 髪（横）
+        A('<path d="M 312 350 C 292 310 288 262 300 218 C 330 132 420 96 500 96 C 640 96 746 196 734 356 '
+          'C 730 452 712 536 676 588 C 662 606 628 608 612 594 L 474 594 C 456 600 440 594 432 580 '
+          'C 448 528 456 460 450 398 C 448 378 442 362 434 350 Q 402 378 364 362 L 358 340 Q 338 366 312 350 Z" '
+          f'fill="url(#hairg{uid})" {st}/>')
+        A(f'<path d="M 318 250 Q 440 170 660 240 Q 470 206 318 250 Z" fill="{p["hair_hi"]}" opacity=".95"/>')
+        for d in ("M 358 340 Q 356 306 366 276", "M 560 300 Q 584 440 556 592", "M 660 330 Q 676 460 642 590", "M 470 420 Q 476 500 462 570"):
+            A(f'<path d="{d}" fill="none" stroke="{k}" stroke-width="4" stroke-linecap="round" opacity=".4"/>')
+        A(f'<path d="M 344 386 L 384 380" stroke="{k}" stroke-width="8" stroke-linecap="round" opacity=".85"/>')
+        # うしろの毛先のはがれ
+        A(f'<path d="M 676 588 C 700 604 730 602 750 584 C 730 584 714 572 706 552 C 700 566 690 580 676 588 Z" fill="url(#holo{uid})" {st}/>')
+        # てっぺんのはがれかけ（横から）
+        A(f'<g transform="translate(-70 0)">{_flap(p, uid)}</g>')
+        hd = "".join(s)
+
+    return _grp(body, kb, Y_SOLE) + _grp(hd, kh, Y_FLAP)
 
 
 def doc(inner, p=PAL, uid="", w=W, h=H, diecut=True, bg=None, view=None, gloss=False):
